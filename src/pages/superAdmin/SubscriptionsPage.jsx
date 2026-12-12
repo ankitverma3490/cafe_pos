@@ -165,11 +165,11 @@ export default function SubscriptionsPage() {
         <div className="item-head">
           <div>
             <h1 style={{ marginTop: 0 }}>Subscriptions</h1>
-            <p style={{ marginBottom: 0 }}>Manage live, trial, expired, and suspended subscription lifecycle across every salon.</p>
+            <p style={{ marginBottom: 0 }}>Manage live, trial, expired, and suspended subscription lifecycle across every cafe.</p>
           </div>
           <div className="badge-row">
             <span className="badge">Total {rows.length}</span>
-            <span className="badge">Salons {salons.length}</span>
+            <span className="badge">Cafes {salons.length}</span>
             <span className="badge">Plans {plans.length}</span>
           </div>
         </div>
@@ -177,8 +177,8 @@ export default function SubscriptionsPage() {
       <div className="panel-card" style={{ marginBottom: 18 }}>
         <div className="form-grid">
           <label>
-              <span className="muted">Search salon, plan, or notes</span>
-              <input value={filters.q} placeholder="Search salon, plan, or notes" onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} />
+              <span className="muted">Search cafe, plan, or notes</span>
+              <input value={filters.q} placeholder="Search cafe, plan, or notes" onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} />
             </label>
           <label>
               <span className="muted">Statuses</span>
@@ -208,9 +208,9 @@ export default function SubscriptionsPage() {
           <h3>Create Subscription</h3>
           <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
             <label>
-              <span className="muted">Salon</span>
+              <span className="muted">Cafe</span>
               <CustomDropdown value={form.salonId} onChange={(event) => setForm({ ...form, salonId: event.target.value })}>
-              <option value="">Select salon</option>
+              <option value="">Select cafe</option>
               {salons.map((salon) => <option key={salon.id} value={salon.id}>{salon.name}</option>)}
             </CustomDropdown>
             </label>

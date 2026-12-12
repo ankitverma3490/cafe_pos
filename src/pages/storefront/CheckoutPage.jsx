@@ -25,7 +25,7 @@ export default function CheckoutPage() {
 
             <h2 style={{ fontSize: '1.2rem', margin: '40px 0 24px', borderBottom: '1px solid #eee', paddingBottom: 16 }}>Payment</h2>
             <div style={{ background: '#f9f9f9', padding: 24, borderRadius: 8, border: '1px solid #ddd', textAlign: 'center' }}>
-              <p style={{ color: 'var(--sf-text-light)', margin: 0 }}>Pay at salon counter</p>
+              <p style={{ color: 'var(--sf-text-light)', margin: 0 }}>Pay at cafe counter</p>
             </div>
 
             <button className="sf-btn sf-btn-primary" style={{ width: '100%', padding: 16, marginTop: 40 }}>Confirm Order / Booking</button>

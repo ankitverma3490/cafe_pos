@@ -421,7 +421,7 @@ export default function ServiceHubPage() {
                       </div>
                       <div className="hub-item-meta" style={{ marginTop: 4, flexWrap: 'wrap' }}>
                         <span>{service.category?.name || 'Uncategorized'}</span>
-                        <span>{service.branch?.name || 'Salon wide'}</span>
+                        <span>{service.branch?.name || 'Cafe wide'}</span>
                         <span>{service.gender || 'UNISEX'}</span>
                         <span>Booking {service.onlineBookingEnabled ? 'Enabled' : 'Disabled'}</span>
                         {service.consumables?.length > 0 && <span>{service.consumables.length} consumable(s)</span>}

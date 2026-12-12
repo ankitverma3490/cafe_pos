@@ -526,7 +526,7 @@ export default function InventoryPage() {
 
       if (vendorEmail) {
         try {
-          const salonName = auth?.membership?.salonName || "Salon";
+          const salonName = auth?.membership?.salonName || "Cafe";
           const placedBy = auth?.user?.name || "";
           const branch = branches.find((b) => b.id === (purchaseOrderForm.branchId || createdOrder?.branchId));
           const orderNumber = createdOrder?.orderNumber || "PO";
@@ -1747,7 +1747,7 @@ export default function InventoryPage() {
                 <div className="sp-group">
                   <label className="sp-label">Branch</label>
                   <CustomDropdown className="sp-input" value={vendorForm.branchId} onChange={e => setVendorForm({ ...vendorForm, branchId: e.target.value })}>
-                    <option value="">Salon wide</option>
+                    <option value="">Cafe wide</option>
                     {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                   </CustomDropdown>
                 </div>

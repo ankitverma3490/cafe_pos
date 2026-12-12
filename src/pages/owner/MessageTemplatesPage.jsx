@@ -89,7 +89,7 @@ export default function MessageTemplatesPage() {
     <div className="page-shell">
       <ModuleTabs
         title="Message Templates"
-        description="Salon-scoped editable templates with variable preview and email-first delivery support."
+        description="Cafe-scoped editable templates with variable preview and email-first delivery support."
         tabs={[
           { label: "Template List", to: "/admin/message-templates", hint: "Library" },
           ...(params.type ? [
@@ -114,7 +114,7 @@ export default function MessageTemplatesPage() {
       {status.success && <div className="panel-card"><p className="success-text">{status.success}</p></div>}
       {loading && <PageLoader title="Loading message templates" message="Preparing the template library, preview context, and editable communication blocks." />}
 
-      {!loading && !params.type && <div className="panel-card"><div className="list-stack">{rows.map((row) => <div key={row.id} className="list-item"><div><strong>{row.title}</strong><div className="item-meta">{row.type}</div></div><div className="inline-actions"><Link className="secondary-button" to={`/admin/message-templates/${row.type}`}>Open</Link><Link className="secondary-button" to={`/admin/message-templates/${row.type}/edit`}>Edit</Link></div></div>)}{!rows.length && <EmptyState title="No message templates found" message="The template library will appear here once salon-scoped template records are available." />}</div></div>}
+      {!loading && !params.type && <div className="panel-card"><div className="list-stack">{rows.map((row) => <div key={row.id} className="list-item"><div><strong>{row.title}</strong><div className="item-meta">{row.type}</div></div><div className="inline-actions"><Link className="secondary-button" to={`/admin/message-templates/${row.type}`}>Open</Link><Link className="secondary-button" to={`/admin/message-templates/${row.type}/edit`}>Edit</Link></div></div>)}{!rows.length && <EmptyState title="No message templates found" message="The template library will appear here once cafe-scoped template records are available." />}</div></div>}
 
       {!loading && params.type && !isEdit && detail && (
         <div className="two-col">

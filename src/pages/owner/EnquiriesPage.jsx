@@ -223,7 +223,7 @@ export default function EnquiriesPage() {
 
   // Convert to customer logic
   const handleConvertToCustomer = async (enquiry) => {
-    if (!window.confirm(`Convert ${enquiry.name} to a salon customer?`)) return;
+    if (!window.confirm(`Convert ${enquiry.name} to a cafe customer?`)) return;
     try {
       await api.post(`/owner/enquiries/${enquiry.id}/convert-to-customer`, { branchId: selectedBranchId || null });
       setStatus({ error: "", success: `${enquiry.name} has been converted to a Customer successfully!` });

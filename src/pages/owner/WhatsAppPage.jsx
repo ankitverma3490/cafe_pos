@@ -253,7 +253,7 @@ export default function WhatsAppPage() {
     <div className="page-shell">
       <ModuleTabs
         title="WhatsApp"
-        description="Manual share, automation settings, logs and salon-specific WhatsApp foundation."
+        description="Manual share, automation settings, logs and cafe-specific WhatsApp foundation."
         items={[
           { label: "Send", to: "/admin/whatsapp" },
           { label: "Settings", to: "/admin/whatsapp/settings" },

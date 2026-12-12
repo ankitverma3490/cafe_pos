@@ -29,7 +29,7 @@ export default function CustomerRegisterPage() {
       <div className="two-col" style={{ alignItems: "stretch" }}>
         <div className="hero-card" style={{ padding: 28 }}>
           <div className="eyebrow-pill" style={{ marginBottom: 14 }}>New Customer Access</div>
-          <h1 style={{ marginTop: 0 }}>Create a portal account tied to the right salon.</h1>
+          <h1 style={{ marginTop: 0 }}>Create a portal account tied to the right cafe.</h1>
           <p>
             Once registered, customers can follow bookings, online orders, invoices, loyalty activity, memberships,
             packages, and notifications from one self-service portal.
@@ -46,17 +46,17 @@ export default function CustomerRegisterPage() {
             <span className="badge">Create Account</span>
           </div>
           {status.loading ? (
-            <PageLoader title="Creating your portal account" message="We are linking your customer identity to the selected salon." />
+            <PageLoader title="Creating your portal account" message="We are linking your customer identity to the selected cafe." />
           ) : (
             <>
           {!form.salonSlug ? (
-            <EmptyState title="Waiting for salon slug" message="The salon slug connects your new account to the right booking, storefront, and invoice history. Ask the business to share it if needed." />
+            <EmptyState title="Waiting for cafe slug" message="The cafe slug connects your new account to the right booking, storefront, and invoice history. Ask the business to share it if needed." />
           ) : null}
-          <p className="muted">Use the salon slug shared by the business so your account connects to the right storefront and history.</p>
+          <p className="muted">Use the cafe slug shared by the business so your account connects to the right storefront and history.</p>
           <form className="form-grid" onSubmit={submit}>
             <label>
-              <span className="muted">Salon slug</span>
-              <input placeholder="Salon slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
+              <span className="muted">Cafe slug</span>
+              <input placeholder="Cafe slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
             </label>
             <label>
               <span className="muted">Full name</span>

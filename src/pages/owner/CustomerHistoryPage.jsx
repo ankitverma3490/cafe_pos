@@ -218,7 +218,7 @@ export default function CustomerHistoryPage() {
                             <span className={`status-badge ${getStatusClass(invoice.status)}`}>{invoice.status}</span>
                           </div>
                           <div className="timeline-desc">
-                            <MapPin size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-top' }}/>{invoice.branch?.name || "Main salon"}
+                            <MapPin size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-top' }}/>{invoice.branch?.name || "Main cafe"}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>
                             Total: ₹{Number(invoice.total || 0).toFixed(2)}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>

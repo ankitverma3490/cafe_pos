@@ -425,7 +425,7 @@ export default function VendorManagement({ branches = [], formatMoney }) {
                 <div style={formGroupStyle}>
                   <label style={labelStyle}>Branch</label>
                   <CustomDropdown value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })} style={inputStyle}>
-                    <option value="">Salon wide</option>
+                    <option value="">Cafe wide</option>
                     {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                   </CustomDropdown>
                 </div>

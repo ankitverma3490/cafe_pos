@@ -140,7 +140,7 @@ export default function CustomerPortalPage() {
           <div>
             <h1 style={{ marginTop: 0, marginBottom: 8 }}>Customer Portal</h1>
             <p style={{ margin: 0 }}>
-              Track appointments, orders, invoices, points, and offers from one salon-aware workspace.
+              Track appointments, orders, invoices, points, and offers from one cafe-aware workspace.
             </p>
           </div>
           {portalContext?.salonName ? (
@@ -182,8 +182,8 @@ export default function CustomerPortalPage() {
             <>
               {portalContext && (
                 <div className="summary-box" style={{ marginBottom: 16 }}>
-                  <strong>{portalContext.salonName || "Connected Salon"}</strong>
-                  <div className="item-meta">Salon slug: {portalContext.salonSlug || storefrontSlug || "Not available"}</div>
+                  <strong>{portalContext.salonName || "Connected Cafe"}</strong>
+                  <div className="item-meta">Cafe slug: {portalContext.salonSlug || storefrontSlug || "Not available"}</div>
                   <div className="item-meta">Storefront slug: {storefrontSlug || "Not available"}</div>
                 </div>
               )}
@@ -229,7 +229,7 @@ export default function CustomerPortalPage() {
                   </div>
                   <div className="summary-box">
                     <strong>Cancel</strong>
-                    <p className="muted">If salon policy allows it, you can cancel this booking from your portal.</p>
+                    <p className="muted">If cafe policy allows it, you can cancel this booking from your portal.</p>
                     <button type="button" className="danger-button" onClick={cancelAppointment}>Cancel Appointment</button>
                   </div>
                 </div>
@@ -325,7 +325,7 @@ export default function CustomerPortalPage() {
                           <div className="item-meta">{row.title} | {row.discountType || "Offer"} {row.discountValue ? `| ${Number(row.discountValue).toFixed(2)}` : ""}</div>
                         </div>
                       ))}
-                      {!(data.assignedCoupons || []).length && <EmptyState title="No assigned coupons" message="Targeted coupons from the salon will appear here when available." />}
+                      {!(data.assignedCoupons || []).length && <EmptyState title="No assigned coupons" message="Targeted coupons from the cafe will appear here when available." />}
                     </div>
                   </div>
                   <div className="summary-box" style={{ marginTop: 16 }}>
@@ -349,7 +349,7 @@ export default function CustomerPortalPage() {
                           <div className="item-meta">{row.title} | {row.discountType} {Number(row.discountValue || 0).toFixed(2)}</div>
                         </div>
                       ))}
-                      {!(data.activeCoupons || []).length && <EmptyState title="No salon offers right now" message="Fresh public or member offers will appear here when the salon launches them." />}
+                      {!(data.activeCoupons || []).length && <EmptyState title="No cafe offers right now" message="Fresh public or member offers will appear here when the cafe launches them." />}
                     </div>
                   </div>
                 </>
@@ -388,7 +388,7 @@ export default function CustomerPortalPage() {
                 <div className="muted">Dashboard data loaded.</div>
               )}
               {Array.isArray(data) && route.key !== "notifications" && !data.length && (
-                <EmptyState title="No records yet" message="As soon as the salon creates activity in this section, it will appear here for you." />
+                <EmptyState title="No records yet" message="As soon as the cafe creates activity in this section, it will appear here for you." />
               )}
             </div>
           )}

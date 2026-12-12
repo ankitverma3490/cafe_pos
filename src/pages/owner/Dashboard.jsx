@@ -245,7 +245,7 @@ export default function OwnerDashboard() {
                 <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 4, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   <Users size={13} style={{ flexShrink: 0 }} /> <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.customer?.name || "Walk-in"}</span>
                   <span style={{ color: "#cbd5e1" }}>|</span>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.branch?.name || "Main salon"}</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.branch?.name || "Main cafe"}</span>
                 </div>
               </div>
               <div className="dashboard-item-badge" style={{ background: "#f8fafc", color: "var(--accent)", fontSize: "0.95rem", fontWeight: 800, borderRadius: 8, border: "1px solid #e2e8f0", whiteSpace: "nowrap", flexShrink: 0 }}>

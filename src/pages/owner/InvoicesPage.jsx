@@ -250,7 +250,7 @@ export default function InvoicesPage() {
                     <div style={{ color: '#64748b', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       <span style={{ fontWeight: '600', color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.customer?.name || "Walk-in"}</span>
                       <span>•</span>
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.branch?.name || "Main salon"}</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.branch?.name || "Main cafe"}</span>
                     </div>
                   </div>
                   <span className={`badge badge-${String(row.status).toLowerCase()}`} style={{ fontSize: '0.72rem', padding: '4px 10px', borderRadius: '20px', fontWeight: '700', letterSpacing: '0.5px', whiteSpace: 'nowrap', flexShrink: 0 }}>{row.status}</span>

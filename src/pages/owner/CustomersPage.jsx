@@ -3063,7 +3063,7 @@ export default function CustomersPage() {
             {/* Preview Card */}
             <div style={{ background: "#fdf4ff", border: "1px solid #fbcfe8", borderRadius: 8, padding: "16px", marginBottom: "24px", width: "300px" }}>
               <div style={{ color: "var(--accent, #3b82f6)", fontWeight: 800, fontSize: "0.85rem", marginBottom: "8px", textTransform: "uppercase" }}>
-                {giftCardForm.title || `${settings?.salonName || "SALON"} - GIFT CARD`}
+                {giftCardForm.title || `${settings?.salonName || "CAFE"} - GIFT CARD`}
               </div>
               <div style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "4px" }}>Fee: ₹ {giftCardForm.amount || "1000"}</div>
               <div style={{ fontSize: "0.85rem", color: "#64748b" }}>Validity: {giftCardForm.validityDays || 30} Days</div>

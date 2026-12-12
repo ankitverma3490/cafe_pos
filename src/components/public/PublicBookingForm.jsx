@@ -87,7 +87,7 @@ export default function PublicBookingForm({ slug, data, onSuccess, onTrack, init
   return (
     <div className="panel-card">
       <h3>Book Appointment</h3>
-      <p className="muted">Choose branch, service, staff, and time. Booking follows the same salon rules as the admin calendar.</p>
+      <p className="muted">Choose branch, service, staff, and time. Booking follows the same cafe rules as the admin calendar.</p>
       {status.error && <p className="error-text">{status.error}</p>}
       {status.success && <p className="success-text">{status.success}</p>}
       <form className="form-grid" onSubmit={submit}>
