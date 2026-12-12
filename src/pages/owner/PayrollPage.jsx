@@ -52,7 +52,7 @@ const emptyManualEdit = {
 };
 
 const emptyManualCreate = {
-  userSalonId: "",
+  userCafeId: "",
   attendanceDate: new Date().toISOString().slice(0, 10),
   checkInAt: "",
   checkOutAt: "",
@@ -286,7 +286,7 @@ export default function PayrollPage() {
   const saveManualEdit = async (event) => {
     event.preventDefault();
     if (!selectedAttendance) return;
-    const confirmMsg = `Confirm manual attendance update for ${selectedAttendance.userSalon?.user?.name || "staff"}?\n\nReason: ${manualEdit.reason}`;
+    const confirmMsg = `Confirm manual attendance update for ${selectedAttendance.userCafe?.user?.name || "staff"}?\n\nReason: ${manualEdit.reason}`;
     if (!window.confirm(confirmMsg)) return;
     try {
       setManualSaving(true);
@@ -314,7 +314,7 @@ export default function PayrollPage() {
     try {
       setManualCreateSaving(true);
       await api.post("/owner/attendance", {
-        userSalonId: manualCreate.userSalonId,
+        userCafeId: manualCreate.userCafeId,
         branchId: selectedBranchId || undefined,
         attendanceDate: manualCreate.attendanceDate,
         checkInAt: manualCreate.checkInAt || undefined,
@@ -334,12 +334,12 @@ export default function PayrollPage() {
     }
   };
 
-  const fetchExistingAttendance = async (userSalonId, attendanceDate) => {
-    if (!userSalonId || !attendanceDate) return;
+  const fetchExistingAttendance = async (userCafeId, attendanceDate) => {
+    if (!userCafeId || !attendanceDate) return;
     try {
-      const res = await api.get("/owner/attendance", { params: { userSalonId, date: attendanceDate, limit: 1 } });
+      const res = await api.get("/owner/attendance", { params: { userCafeId, date: attendanceDate, limit: 1 } });
       const rows = res.data?.rows || res.data || [];
-      const existing = Array.isArray(rows) ? rows.find((r) => r.userSalonId === userSalonId) : null;
+      const existing = Array.isArray(rows) ? rows.find((r) => r.userCafeId === userCafeId) : null;
       if (existing) {
         setManualCreate((current) => ({
           ...current,
@@ -369,7 +369,7 @@ export default function PayrollPage() {
 
     setManualCreate((current) => ({
       ...current,
-      userSalonId: selectedCalendarCell.staffCode,
+      userCafeId: selectedCalendarCell.staffCode,
       attendanceDate: selectedCalendarCell.record?.date
         ? new Date(selectedCalendarCell.record.date).toISOString().slice(0, 10)
         : toIsoDateFromMonthDay(attendanceCalendarMonth, selectedCalendarCell.day),
@@ -1114,9 +1114,9 @@ export default function PayrollPage() {
               <form onSubmit={saveManualCreate} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                 <label style={{ display: "grid", gap: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: 0.5 }}>Staff Member</span>
-                  <CustomDropdown required value={manualCreate.userSalonId} onChange={(e) => {
+                  <CustomDropdown required value={manualCreate.userCafeId} onChange={(e) => {
                     const val = e.target.value;
-                    setManualCreate((current) => ({ ...current, userSalonId: val }));
+                    setManualCreate((current) => ({ ...current, userCafeId: val }));
                     fetchExistingAttendance(val, manualCreate.attendanceDate);
                   }} style={{ padding: "12px 16px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: 14, outline: "none" }}>
                     <option value="">Select staff</option>
@@ -1132,7 +1132,7 @@ export default function PayrollPage() {
                     <input type="date" required value={manualCreate.attendanceDate} onChange={(e) => {
                       const val = e.target.value;
                       setManualCreate((current) => ({ ...current, attendanceDate: val }));
-                      fetchExistingAttendance(manualCreate.userSalonId, val);
+                      fetchExistingAttendance(manualCreate.userCafeId, val);
                     }} style={{ width: "100%", boxSizing: "border-box", padding: "12px 16px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: 14, outline: "none" }} />
                   </label>
                   <label style={{ display: "grid", gap: 8 }}>
@@ -1190,11 +1190,11 @@ export default function PayrollPage() {
                       <img src={normalizeImageUrl(selectedAttendance.checkInSelfieUrl)} alt="" style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: "3px solid white", boxShadow: "0 4px 10px rgba(0,0,0,0.08)" }} />
                     ) : (
                       <div style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg, #3b82f6, #8b5cf6)", display: "grid", placeItems: "center", fontSize: 24, fontWeight: 800, color: "white", border: "3px solid white", boxShadow: "0 4px 10px rgba(0,0,0,0.08)" }}>
-                        {(selectedAttendance.userSalon?.user?.name || "U")[0].toUpperCase()}
+                        {(selectedAttendance.userCafe?.user?.name || "U")[0].toUpperCase()}
                       </div>
                     )}
                     <div>
-                      <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a" }}>{selectedAttendance.userSalon?.user?.name || "Unknown"}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a" }}>{selectedAttendance.userCafe?.user?.name || "Unknown"}</div>
                       <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#64748b", marginTop: 4, fontWeight: 600 }}>
                         <MapPin size={12} /> {selectedAttendance.branch?.name || "No branch"}
                       </div>
@@ -1291,7 +1291,7 @@ export default function PayrollPage() {
             <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, paddingRight: 6 }}>
               {attendance.map((row) => {
                 const sc = statusTheme[row.status] || { bg: "#f1f5f9", color: "#475569" };
-                const name = row.userSalon?.user?.name || row.userSalonId;
+                const name = row.userCafe?.user?.name || row.userCafeId;
                 const isSelected = selectedAttendanceId === row.id;
                 
                 return (

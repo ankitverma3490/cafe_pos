@@ -49,7 +49,7 @@ export default function AppointmentEditPage() {
           roomResourceNote: appointment.roomResourceNote || "",
           items: (appointment.items || []).map((item) => ({
             serviceId: item.serviceId,
-            staffUserIds: (item.assignedStaff || []).map((assignment) => assignment.userSalonId),
+            staffUserIds: (item.assignedStaff || []).map((assignment) => assignment.userCafeId),
             startAt: item.startAt ? new Date(item.startAt).toISOString().slice(0, 16) : "",
             endAt: item.endAt ? new Date(item.endAt).toISOString().slice(0, 16) : "",
             notes: item.notes || ""

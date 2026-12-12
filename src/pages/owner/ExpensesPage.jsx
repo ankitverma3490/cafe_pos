@@ -45,10 +45,10 @@ export default function ExpensesPage() {
   const { selectedBranchId, branches } = useBranch();
   const { formatMoney, currencyMeta, settings } = useSalonSettings();
   const canApproveExpenses = useMemo(() => {
-    if (auth?.membership?.salonRole === "SALON_OWNER") return true;
+    if (auth?.membership?.cafeRole === "CAFE_OWNER") return true;
     const expensePermissions = auth?.membership?.permissions?.expenses;
     return Array.isArray(expensePermissions) && expensePermissions.includes("approve");
-  }, [auth?.membership?.permissions?.expenses, auth?.membership?.salonRole]);
+  }, [auth?.membership?.permissions?.expenses, auth?.membership?.cafeRole]);
   const autoApproveExpenses = Boolean(settings?.advancedSettings?.expenseSettings?.autoApprove);
 
   // Data states

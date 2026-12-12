@@ -18,8 +18,8 @@ export const BranchProvider = ({ children }) => {
   const [branches, setBranches] = useState([]);
   const [selectedBranchId, setSelectedBranchIdState] = useState(() => {
     try {
-      const salonRole = auth?.membership?.salonRole || "";
-      if (salonRole && salonRole !== "SALON_OWNER") {
+      const cafeRole = auth?.membership?.cafeRole || "";
+      if (cafeRole && cafeRole !== "CAFE_OWNER") {
         return auth?.membership?.branchId || "";
       }
       return localStorage.getItem(STORAGE_KEY) || "";
@@ -29,7 +29,7 @@ export const BranchProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(false);
 
-  const isOwner = (auth?.membership?.salonRole || "") === "SALON_OWNER";
+  const isOwner = (auth?.membership?.cafeRole || "") === "CAFE_OWNER";
   const staffBranchId = auth?.membership?.branchId || "";
 
   useEffect(() => {

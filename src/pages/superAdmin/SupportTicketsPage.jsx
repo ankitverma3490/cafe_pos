@@ -143,7 +143,7 @@ export default function SuperAdminSupportTicketsPage() {
               <div className="item-head">
                 <div>
                   <strong>{row.title}</strong> - {row.priority} - {row.status}
-                  <div className="item-meta">Cafe: {row.salon?.name || "Global"} | Category: {row.category || "General"}</div>
+                  <div className="item-meta">Cafe: {row.cafe?.name || "Global"} | Category: {row.category || "General"}</div>
                 </div>
                 <span className="badge">{new Date(row.updatedAt).toLocaleString()}</span>
               </div>

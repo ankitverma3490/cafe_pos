@@ -14,10 +14,10 @@ export default function SuperAdminDashboard() {
   }, [period]);
 
   const healthCards = useMemo(() => [
-    { label: "Total Cafes", value: data?.totalSalons || 0, caption: "All tenants across the platform" },
-    { label: "Active Cafes", value: data?.activeSalons || 0, caption: "Currently operational cafes" },
-    { label: "Trial Cafes", value: data?.trialSalons || 0, caption: "Free-trial accounts in conversion stage" },
-    { label: "Suspended", value: data?.suspendedSalons || 0, caption: "Accounts needing follow-up" },
+    { label: "Total Cafes", value: data?.totalCafes || 0, caption: "All tenants across the platform" },
+    { label: "Active Cafes", value: data?.activeCafes || 0, caption: "Currently operational cafes" },
+    { label: "Trial Cafes", value: data?.trialCafes || 0, caption: "Free-trial accounts in conversion stage" },
+    { label: "Suspended", value: data?.suspendedCafes || 0, caption: "Accounts needing follow-up" },
     { label: "Demo Leads", value: data?.demoLeadsCount || 0, caption: "Fresh acquisition pipeline" },
     { label: "Support Queue", value: data?.supportTicketsCount || 0, caption: "Open support workload" }
   ], [data]);
@@ -54,7 +54,7 @@ export default function SuperAdminDashboard() {
           </div>
         </div>
         <div className="inline-actions" style={{ marginTop: 16 }}>
-          <Link to="/super-admin/salons" className="cta-secondary">Add Cafe</Link>
+          <Link to="/super-admin/cafes" className="cta-secondary">Add Cafe</Link>
           <Link to="/super-admin/plans" className="cta-secondary">Create Plan</Link>
           <Link to="/super-admin/demo-leads" className="cta-secondary">View Demo Leads</Link>
           <Link to="/super-admin/support-tickets" className="cta-secondary">View Support Tickets</Link>
@@ -121,15 +121,15 @@ export default function SuperAdminDashboard() {
             <h3>Recent Cafes</h3>
             <span className="badge">Newest tenants</span>
           </div>
-          {data.recentSalons.map((salon) => (
-            <div key={salon.id} className="list-item">
+          {data.recentCafes.map((cafe) => (
+            <div key={cafe.id} className="list-item">
               <div>
-                <strong>{salon.name}</strong>
-                <div className="item-meta">{salon.status}</div>
+                <strong>{cafe.name}</strong>
+                <div className="item-meta">{cafe.status}</div>
               </div>
             </div>
           ))}
-          {!data.recentSalons.length && (
+          {!data.recentCafes.length && (
             <EmptyState
               title="No recent cafes"
               message="New cafe signups or created tenants will appear here automatically."

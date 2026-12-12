@@ -49,9 +49,9 @@ const defaultAdvancedSettings = {
   allowReportDownloading: true,
   allowRosterMgtSettings: true,
   genericSettings: {
-    salonName: "",
-    salonPhone: "",
-    salonAddress: "",
+    cafeName: "",
+    cafePhone: "",
+    cafeAddress: "",
     businessOpen: true,
     businessStart: "09:00",
     businessEnd: "21:00",
@@ -440,7 +440,7 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const { auth } = useAuth();
   const { selectedBranchId } = useBranch();
-  const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
+  const cafeId = auth?.cafeId || auth?.membership?.cafeId || auth?.membership?.cafe?.id || "global";
   const { formatMoney } = useSalonSettings();
   const [form, setForm] = useState(initialForm);
   const [paymentModes, setPaymentModes] = useState(defaultPaymentModes);
@@ -481,23 +481,23 @@ export default function SettingsPage() {
   const [shiftSaving, setShiftSaving] = useState(false);
   const [designationDraft, setDesignationDraft] = useState(null);
   const [buttonColor, setButtonColor] = useState(() => {
-    const cached = readSalonSettingsCache(salonId);
+    const cached = readSalonSettingsCache(cafeId);
     return cached?.advancedSettings?.uiSettings?.buttonColor || "#3b82f6";
   });
   const [buttonHoverColor, setButtonHoverColor] = useState(() => {
-    const cached = readSalonSettingsCache(salonId);
+    const cached = readSalonSettingsCache(cafeId);
     return cached?.advancedSettings?.uiSettings?.buttonHoverColor || "#2563eb";
   });
   const [sidebarColor, setSidebarColor] = useState(() => {
-    const cached = readSalonSettingsCache(salonId);
+    const cached = readSalonSettingsCache(cafeId);
     return cached?.advancedSettings?.uiSettings?.sidebarColor || "#0f172a";
   });
   const [navbarColor, setNavbarColor] = useState(() => {
-    const cached = readSalonSettingsCache(salonId);
+    const cached = readSalonSettingsCache(cafeId);
     return cached?.advancedSettings?.uiSettings?.navbarColor || "#ffffff";
   });
   const [fontColor, setFontColor] = useState(() => {
-    const cached = readSalonSettingsCache(salonId);
+    const cached = readSalonSettingsCache(cafeId);
     return cached?.advancedSettings?.uiSettings?.fontColor || "#1e293b";
   });
   const [activeThemePreset, setActiveThemePreset] = useState("classic");
@@ -507,7 +507,7 @@ export default function SettingsPage() {
   const rosterInitializedRef = useRef(false);
   const giftCardInitializedRef = useRef(false);
   const couponsInitializedRef = useRef(false);
-  const salonSlug = auth?.membership?.salon?.slug || auth?.salon?.slug || "";
+  const cafeSlug = auth?.membership?.cafe?.slug || auth?.cafe?.slug || "";
   const settingsPermissions = Array.isArray(auth?.membership?.permissions?.settings)
     ? auth.membership.permissions.settings
     : [];
@@ -552,8 +552,8 @@ export default function SettingsPage() {
     setAffiliateCashCreditInput(cashValue !== undefined && cashValue !== null ? String(cashValue) : "0.5");
   }, [form.advancedSettings?.referralSettings]);
 
-  const canManageStaff = auth?.systemRole === "SALON_OWNER" ||
-    auth?.membership?.salonRole === "SALON_OWNER" ||
+  const canManageStaff = auth?.systemRole === "CAFE_OWNER" ||
+    auth?.membership?.cafeRole === "CAFE_OWNER" ||
     Boolean(auth?.membership?.permissions?.staff);
 
   const filteredSections = useMemo(() => {
@@ -576,7 +576,7 @@ export default function SettingsPage() {
           api.get("/owner/custom-roles"),
           api.get("/owner/staff-schedule"),
           api.get("/owner/customers", { params: selectedBranchId ? { branchId: selectedBranchId } : {} }),
-          api.get("/owner/services", { params: selectedBranchId ? { branchId: selectedBranchId } : {} }),
+          api.get("/owner/menu-items", { params: selectedBranchId ? { branchId: selectedBranchId } : {} }),
           api.get("/owner/memberships"),
           api.get("/owner/packages"),
           api.get("/owner/loyalty/rules", { params: selectedBranchId ? { branchId: selectedBranchId } : {} }),
@@ -598,7 +598,7 @@ export default function SettingsPage() {
 
         if (settingsResponse.status === "fulfilled" && settingsResponse.value.data) {
           const row = settingsResponse.value.data;
-          writeSalonSettingsCache(salonId, row);
+          writeSalonSettingsCache(cafeId, row);
           setForm({
             invoicePrefix: row.invoicePrefix || "INV",
             invoiceFooter: row.invoiceFooter || "",
@@ -659,7 +659,7 @@ export default function SettingsPage() {
     return () => {
       active = false;
     };
-  }, [canViewSettings, salonId, selectedBranchId]);
+  }, [canViewSettings, cafeId, selectedBranchId]);
 
   useEffect(() => {
     let active = true;
@@ -781,7 +781,7 @@ export default function SettingsPage() {
     if (fontColor) root.style.setProperty("--font-color", fontColor);
 
     return () => {
-      const cached = readSalonSettingsCache(salonId);
+      const cached = readSalonSettingsCache(cafeId);
       const ui = cached?.advancedSettings?.uiSettings || {};
       if (ui.sidebarColor) root.style.setProperty("--sidebar-bg", ui.sidebarColor);
       else root.style.removeProperty("--sidebar-bg");
@@ -808,7 +808,7 @@ export default function SettingsPage() {
       if (ui.fontColor) root.style.setProperty("--font-color", ui.fontColor);
       else root.style.removeProperty("--font-color");
     };
-  }, [buttonColor, buttonHoverColor, sidebarColor, navbarColor, fontColor, salonId]);
+  }, [buttonColor, buttonHoverColor, sidebarColor, navbarColor, fontColor, cafeId]);
 
   useEffect(() => {
     if (!summary.staffRows.length) return;
@@ -874,7 +874,7 @@ export default function SettingsPage() {
       const response = await api.get("/owner/settings");
       if (response.data) {
         const row = response.data;
-        writeSalonSettingsCache(salonId, row);
+        writeSalonSettingsCache(cafeId, row);
         setForm({
           invoicePrefix: row.invoicePrefix || "INV",
           invoiceFooter: row.invoiceFooter || "",
@@ -943,7 +943,7 @@ export default function SettingsPage() {
         smsSettings: form.smsSettings
       });
       setStatus({ loading: false, error: "", success: "Settings workspace saved successfully." });
-      writeSalonSettingsCache(salonId, response.data || {
+      writeSalonSettingsCache(cafeId, response.data || {
         advancedSettings: updatedAdvancedSettings,
         invoicePrefix: form.invoicePrefix,
         invoiceFooter: form.invoiceFooter,
@@ -1073,8 +1073,8 @@ export default function SettingsPage() {
                 <span className="muted">Cafe Name on Invoice</span>
                 <input
                   type="text"
-                  value={generic.salonName || ""}
-                  onChange={(event) => updateGeneric("salonName", event.target.value)}
+                  value={generic.cafeName || ""}
+                  onChange={(event) => updateGeneric("cafeName", event.target.value)}
                   placeholder="Enter cafe name..."
                 />
               </label>
@@ -1082,8 +1082,8 @@ export default function SettingsPage() {
                 <span className="muted">Cafe Phone on Invoice</span>
                 <input
                   type="text"
-                  value={generic.salonPhone || ""}
-                  onChange={(event) => updateGeneric("salonPhone", event.target.value)}
+                  value={generic.cafePhone || ""}
+                  onChange={(event) => updateGeneric("cafePhone", event.target.value)}
                   placeholder="Enter phone number..."
                 />
               </label>
@@ -1091,8 +1091,8 @@ export default function SettingsPage() {
                 <span className="muted">Cafe Address on Invoice</span>
                 <input
                   type="text"
-                  value={generic.salonAddress || ""}
-                  onChange={(event) => updateGeneric("salonAddress", event.target.value)}
+                  value={generic.cafeAddress || ""}
+                  onChange={(event) => updateGeneric("cafeAddress", event.target.value)}
                   placeholder="Enter address..."
                 />
               </label>
@@ -1620,7 +1620,7 @@ export default function SettingsPage() {
           advancedSettings: form.advancedSettings,
           smsSettings: form.smsSettings
         });
-        writeSalonSettingsCache(salonId, response.data || {
+        writeSalonSettingsCache(cafeId, response.data || {
           advancedSettings: form.advancedSettings,
           invoicePrefix: form.invoicePrefix,
           invoiceFooter: form.invoiceFooter,
@@ -2317,7 +2317,7 @@ export default function SettingsPage() {
                 <div key={row.id} className="list-item">
                   <div className="item-head">
                     <strong>{row.user?.name || row.phone || "Staff"}</strong>
-                    <span className="badge">{row.salonRole || "Role"}</span>
+                    <span className="badge">{row.cafeRole || "Role"}</span>
                   </div>
                   <div className="item-meta">{row.branch?.name || "All branches"}{row.customRole?.name ? ` | ${row.customRole.name}` : ""}</div>
                 </div>
@@ -3202,8 +3202,8 @@ export default function SettingsPage() {
       <SectionHeader
         title={title}
         description={`Keep ${title.toLowerCase()} editable directly from the owner settings workspace.`}
-        badges={[form.advancedSettings.legalContent[key] ? "Configured" : "Draft", salonSlug ? "Storefront linked" : "Portal linked"]}
-        action={salonSlug ? <Link className="secondary-button" to={`/site/${salonSlug}/${key === "privacyPolicy" ? "privacy" : "terms"}`}>Preview Page</Link> : null}
+        badges={[form.advancedSettings.legalContent[key] ? "Configured" : "Draft", cafeSlug ? "Storefront linked" : "Portal linked"]}
+        action={cafeSlug ? <Link className="secondary-button" to={`/site/${cafeSlug}/${key === "privacyPolicy" ? "privacy" : "terms"}`}>Preview Page</Link> : null}
       />
       <div className="settings-panel-card">
         <textarea rows="14" value={form.advancedSettings.legalContent[key]} onChange={(event) => updateAdvancedObject("legalContent", { [key]: event.target.value })} placeholder={`Write ${title.toLowerCase()} here`} />

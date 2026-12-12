@@ -29,8 +29,8 @@ export default function LoginPage() {
         loginAccessToken: access || undefined
       };
       const result = await login(payload);
-      const role = result.membership?.salonRole;
-      if (role && role !== "SALON_OWNER" && role !== "MANAGER") {
+      const role = result.membership?.cafeRole;
+      if (role && role !== "CAFE_OWNER" && role !== "MANAGER") {
         nav("/admin/my-dashboard");
       } else {
         nav("/admin/pos");

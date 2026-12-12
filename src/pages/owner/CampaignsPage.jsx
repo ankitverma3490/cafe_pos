@@ -77,7 +77,7 @@ export default function CampaignsPage() {
         }
       });
       const [servicesResponse, couponsResponse, templatesResponse] = await Promise.all([
-        api.get("/owner/services"),
+        api.get("/owner/menu-items"),
         api.get("/owner/coupons").catch(() => ({ data: [] })),
         api.get("/owner/campaign-templates").catch(() => ({ data: [] }))
       ]);

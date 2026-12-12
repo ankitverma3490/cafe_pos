@@ -13,7 +13,7 @@ const emptyForm = {
   name: "",
   email: "",
   password: "",
-  salonRole: "STAFF",
+  cafeRole: "STAFF",
   roleTitle: "",
   phone: "",
   avatarUrl: "",
@@ -41,10 +41,10 @@ export default function ExpertsPage() {
   const load = async (branchId = selectedBranchId) => {
     const [usersResponse, servicesResponse, rolesResponse] = await Promise.all([
       api.get("/owner/users", { params: branchId ? { branchId } : {} }),
-      api.get("/owner/services", { params: branchId ? { branchId } : {} }),
+      api.get("/owner/menu-items", { params: branchId ? { branchId } : {} }),
       api.get("/owner/custom-roles").catch(() => ({ data: [] }))
     ]);
-    const experts = (usersResponse.data || []).filter((row) => (row.serviceAssignments || []).length || row.showInCatalog || row.salonRole === "STAFF");
+    const experts = (usersResponse.data || []).filter((row) => (row.serviceAssignments || []).length || row.showInCatalog || row.cafeRole === "STAFF");
     setRows(experts);
     setServices(servicesResponse.data);
     setCustomRoles(rolesResponse.data || []);
@@ -67,7 +67,7 @@ export default function ExpertsPage() {
     setStatus({ error: "", success: "" });
     try {
       const payload = {
-        salonRole: form.salonRole,
+        cafeRole: form.cafeRole,
         roleTitle: form.roleTitle || undefined,
         phone: form.phone || undefined,
         avatarUrl: form.avatarUrl || undefined,
@@ -104,7 +104,7 @@ export default function ExpertsPage() {
       name: row.user.name,
       email: row.user.email,
       password: "",
-      salonRole: row.salonRole,
+      cafeRole: row.cafeRole,
       roleTitle: row.roleTitle || "",
       phone: row.phone || "",
       avatarUrl: row.avatarUrl || "",
@@ -163,7 +163,7 @@ export default function ExpertsPage() {
               setForm((current) => ({
                 ...current,
                 customRoleId: roleId,
-                salonRole: "STAFF",
+                cafeRole: "STAFF",
                 roleTitle: role?.name || current.roleTitle
               }));
             }}>
@@ -224,7 +224,7 @@ export default function ExpertsPage() {
               <div>
                 <strong>{row.user.name}</strong>
                 <div className="item-meta">{row.user.email}</div>
-                <div className="item-meta">{row.roleTitle || row.salonRole} | {row.branch?.name || "All branches"} | {row.phone || "No phone"}</div>
+                <div className="item-meta">{row.roleTitle || row.cafeRole} | {row.branch?.name || "All branches"} | {row.phone || "No phone"}</div>
                 <div className="item-meta">{row.profileNote || "No profile note added"}</div>
               </div>
               <div className="inline-actions">

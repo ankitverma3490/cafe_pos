@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (payload) => {
     const { data } = await api.post("/auth/login", payload);
-    const state = { ...data, salonId: data.membership?.salonId || null };
+    const state = { ...data, cafeId: data.membership?.cafeId || null };
     unblockSession();
     persistState(state);
     return data;
@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }) => {
             ...current,
             user: data.user,
             membership: data.membership ?? current.membership,
-            salonId: data.membership?.salonId || current.salonId || null
+            cafeId: data.membership?.cafeId || current.cafeId || null
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
           return nextState;

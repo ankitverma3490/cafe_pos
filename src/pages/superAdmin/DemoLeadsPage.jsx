@@ -8,7 +8,7 @@ import PageLoader from "../../components/PageLoader";
 
 const emptyDraft = {
   planId: "",
-  salonName: "",
+  cafeName: "",
   businessType: "Cafe",
   trialDays: 7,
   reviewNote: ""
@@ -73,7 +73,7 @@ export default function DemoLeadsPage() {
     for (const row of rows) {
       map[row.id] = drafts[row.id] || {
         ...emptyDraft,
-        salonName: row.salon?.name || `${row.name.split(" ")[0] || row.name} Cafe`,
+        cafeName: row.cafe?.name || `${row.name.split(" ")[0] || row.name} Cafe`,
         planId: plans[0]?.id || ""
       };
     }
@@ -97,7 +97,7 @@ export default function DemoLeadsPage() {
       const response = await api.post(`/super-admin/demo-leads/${leadId}/approve`, draftsById[leadId]);
       setFeedback({
         error: response.data.emailError ? `Demo approved but email delivery failed: ${response.data.emailError}` : "",
-        success: `Demo approved. Invite prepared for ${response.data.owner.email}. Cafe ID: ${response.data.salon.id}`
+        success: `Demo approved. Invite prepared for ${response.data.owner.email}. Cafe ID: ${response.data.cafe.id}`
       });
       await load();
     } catch (error) {
@@ -210,9 +210,9 @@ export default function DemoLeadsPage() {
                         <label>
               <span className="muted">Cafe name</span>
               <input
-                          value={draft.salonName}
+                          value={draft.cafeName}
                           placeholder="Cafe name"
-                          onChange={(event) => patchDraft(row.id, { salonName: event.target.value })}
+                          onChange={(event) => patchDraft(row.id, { cafeName: event.target.value })}
                           disabled={row.status !== "PENDING"} />
             </label>
                         <label>
@@ -251,11 +251,11 @@ export default function DemoLeadsPage() {
                     </td>
                     <td>
                       <strong>{row.status}</strong>
-                      {row.salon && (
+                      {row.cafe && (
                         <div className="muted">
-                          {row.salon.name}
+                          {row.cafe.name}
                           <br />
-                          {row.salon.id}
+                          {row.cafe.id}
                         </div>
                       )}
                     </td>

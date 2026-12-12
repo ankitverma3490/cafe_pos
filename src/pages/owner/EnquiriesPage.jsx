@@ -108,7 +108,7 @@ export default function EnquiriesPage() {
     try {
       const params = selectedBranchId ? { branchId: selectedBranchId } : {};
       const [servicesRes, branchesRes] = await Promise.all([
-        api.get("/owner/services", { params }).catch(() => ({ data: [] })),
+        api.get("/owner/menu-items", { params }).catch(() => ({ data: [] })),
         api.get("/owner/branches").catch(() => ({ data: [] }))
       ]);
       setServices(servicesRes.data || []);

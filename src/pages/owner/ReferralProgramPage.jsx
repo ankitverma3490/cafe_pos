@@ -59,8 +59,8 @@ export default function ReferralProgramPage() {
     try {
       const [couponRes, catRes, svcRes, custRes] = await Promise.all([
         api.get("/owner/referrals/coupons", { params: { branchId: selectedBranchId || undefined, includeArchived: showArchived ? "true" : undefined } }),
-        api.get("/owner/service-categories", { params: { branchId: selectedBranchId || undefined } }),
-        api.get("/owner/services", { params: { branchId: selectedBranchId || undefined } }),
+        api.get("/owner/menu-categories", { params: { branchId: selectedBranchId || undefined } }),
+        api.get("/owner/menu-items", { params: { branchId: selectedBranchId || undefined } }),
         api.get("/owner/customers", { params: { branchId: selectedBranchId || undefined } }),
       ]);
       setCoupons(couponRes.data || []);

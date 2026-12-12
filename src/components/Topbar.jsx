@@ -8,7 +8,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
   const navigate = useNavigate();
   const location = useLocation();
   const { branches, selectedBranchId, selectedBranchName, setSelectedBranchId, isOwner } = useBranch();
-  const [salonName, setSalonName] = useState("");
+  const [cafeName, setCafeName] = useState("");
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isBranchOpen, setIsBranchOpen] = useState(false);
@@ -33,7 +33,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
 
     if (canPos) {
       api.get("/owner/pos/context").then(res => {
-        if (active && res.data?.salon?.name) setSalonName(res.data.salon.name);
+        if (active && res.data?.cafe?.name) setCafeName(res.data.cafe.name);
       }).catch(()=> {});
     }
 
@@ -190,7 +190,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
           line-height: 1;
           white-space: nowrap;
         }
-        .skillify-salon-name {
+        .skillify-cafe-name {
           color: #475569;
           font-size: 0.95rem;
           font-weight: 600;
@@ -573,7 +573,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
             <img src="/skillify-logo.png" alt="Skillify" className="skillify-brand-image" />
             <span className="skillify-brand-tagline">Cafe POS</span>
           </div>
-          <div className="skillify-salon-name">{salonName}</div>
+          <div className="skillify-cafe-name">{cafeName}</div>
         </div>
 
         {/* Centered Search Bar */}
@@ -732,7 +732,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
             {isProfileOpen && (
               <div className="profile-dropdown" onClick={e => e.stopPropagation()}>
                 <div className="profile-dropdown-name">{auth?.user?.name || "Admin"}</div>
-                <div className="profile-dropdown-role">{salonName}</div>
+                <div className="profile-dropdown-role">{cafeName}</div>
                 <button 
                   className="profile-dropdown-btn primary" 
                   onClick={() => { setIsProfileOpen(false); if(onLogout) onLogout(); }}

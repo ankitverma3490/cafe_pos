@@ -93,8 +93,8 @@ const ALL_COLUMN_KEY = "ALL";
 
 const REPORT_FILTERS = {
   sales_summary: [
-    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/service-categories", optionLabel: "name" },
-    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/services", optionLabel: "name" }
+    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name" },
+    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" }
   ],
   product_sales: [
     { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
@@ -105,8 +105,8 @@ const REPORT_FILTERS = {
   ],
   service_sales: [
     { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
-    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/service-categories", optionLabel: "name", defaultLabel: "All" },
-    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/services", optionLabel: "name" },
+    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name", defaultLabel: "All" },
+    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" },
     { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Service Only" }], defaultValue: "both" },
     { key: "groupData", label: "Group Data", type: "select", options: [{ value: "none", label: "None" }, { value: "category", label: "Category" }, { value: "date", label: "Date" }], defaultValue: "none" },
     { key: "redemption", label: "Redemption", type: "select", options: [{ value: "all", label: "All" }, { value: "loyalty", label: "Loyalty" }, { value: "coupon", label: "Coupon" }, { value: "gift", label: "Gift Card" }], defaultValue: "all" }
@@ -120,7 +120,7 @@ const REPORT_FILTERS = {
   memberships: [
     { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "type", label: "Type", type: "select", options: [{ value: "all", label: "All" }, { value: "membership", label: "Membership" }, { value: "package", label: "Package" }], defaultValue: "all" },
-    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/service-categories", optionLabel: "name", defaultLabel: "All" },
+    { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name", defaultLabel: "All" },
     { key: "upgraded", label: "Upgraded", type: "select", options: [{ value: "all", label: "All" }, { value: "yes", label: "Yes" }, { value: "no", label: "No" }], defaultValue: "all" },
     { key: "status", label: "Status", type: "select", options: [{ value: "all", label: "All" }, { value: "active", label: "Active" }, { value: "expired", label: "Expired" }], defaultValue: "all" },
     { key: "basedOn", label: "Based ON", type: "select", options: [{ value: "purchased", label: "Purchased" }, { value: "created", label: "Created" }], defaultValue: "purchased" }
@@ -269,7 +269,7 @@ const normalizeRowForReport = (reportKey, row, index) => {
       Date: prettifyDate(row.startAt || row.createdAt),
       Customer: row.customer?.name || "Walk-in",
       Service: row.items?.map((item) => item.service?.name || item.serviceName).filter(Boolean).join(", ") || "-",
-      Staff: row.items?.flatMap((item) => item.assignedStaff || []).map((assignment) => assignment.userSalon?.user?.name).filter(Boolean).join(", ") || "-",
+      Staff: row.items?.flatMap((item) => item.assignedStaff || []).map((assignment) => assignment.userCafe?.user?.name).filter(Boolean).join(", ") || "-",
       Branch: row.branch?.name || "-",
       Status: row.status || "-",
       Amount: row.totalAmount ?? row.total ?? 0
@@ -1556,7 +1556,7 @@ export default function ReportsHubPage() {
   const { auth } = useAuth();
   const { selectedBranchId, branches } = useBranch();
   const isSuperAdmin = auth?.user?.systemRole === "SUPER_ADMIN";
-  const isOwner = auth?.membership?.salonRole === "SALON_OWNER";
+  const isOwner = auth?.membership?.cafeRole === "CAFE_OWNER";
   const canSelectBranch = isSuperAdmin || isOwner;
   const [reportBranchId, setReportBranchId] = useState("");
   const effectiveBranchId = canSelectBranch ? reportBranchId : selectedBranchId;

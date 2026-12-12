@@ -476,7 +476,7 @@ export default function ReportsPage() {
                 <div className="list-stack" style={{ marginTop: 14 }}>
                   {(data.feedback?.rows || []).slice(0, 5).map((row) => (
                     <div key={row.id} className="list-item">
-                      <strong>{row.staffUserSalon?.user?.name || row.service?.name || "Feedback"}</strong>
+                      <strong>{row.staffUserCafe?.user?.name || row.service?.name || "Feedback"}</strong>
                       <div className="item-meta">Rating {row.rating} | {row.branch?.name || "Branch"} | {row.status}</div>
                     </div>
                   ))}

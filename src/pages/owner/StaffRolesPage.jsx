@@ -195,7 +195,7 @@ export default function StaffRolesPage() {
         const cRole = customRoles.find((r) => r.id === customRoleId);
         patchData = {
           customRoleId,
-          salonRole: "STAFF",
+          cafeRole: "STAFF",
           roleTitle: cRole?.name || row.roleTitle,
           permissions: clonePermissions(cRole?.permissions || {})
         };
@@ -203,7 +203,7 @@ export default function StaffRolesPage() {
         const sysRole = roleValue.replace("system:", "");
         patchData = {
           customRoleId: null,
-          salonRole: sysRole,
+          cafeRole: sysRole,
           permissions: clonePermissions(ROLE_PRESETS[sysRole] || {})
         };
       }
@@ -645,7 +645,7 @@ export default function StaffRolesPage() {
                   const isExpanded = expandedUser === row.id;
                   const isSaving   = savingId === row.id;
                   const initials   = row.user?.name?.substring(0, 2).toUpperCase() || "??";
-                  const roleLabel  = row.roleTitle || row.customRole?.name || row.salonRole;
+                  const roleLabel  = row.roleTitle || row.customRole?.name || row.cafeRole;
 
                   return (
                     <div key={row.id} className="srp-user-card">
@@ -678,7 +678,7 @@ export default function StaffRolesPage() {
                           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                             <span style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Role:</span>
                             <select
-                              value={row.customRoleId ? `custom:${row.customRoleId}` : `system:${row.salonRole}`}
+                              value={row.customRoleId ? `custom:${row.customRoleId}` : `system:${row.cafeRole}`}
                               onChange={(e) => handleUserRoleChange(row, e.target.value)}
                               disabled={isSaving}
                               style={{

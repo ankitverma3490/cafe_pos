@@ -5,22 +5,22 @@ import { api } from "../../api/client";
 
 
 export default function CategoryDetailPage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
   const { categoryId } = useParams();
   const [services, setServices] = useState([]);
 
   useEffect(() => {
     // In a real app, fetch products specific to this category
-    api.get(`/public/salon/${salon.slug}`).then(res => {
+    api.get(`/public/cafe/${cafe.slug}`).then(res => {
       setServices(res.data.services || []);
     }).catch(console.error);
-  }, [salon.slug]);
+  }, [cafe.slug]);
 
   return (
     <div>
       <div style={{ background: '#fafafa', padding: '60px 20px', borderBottom: '1px solid var(--sf-border)' }}>
         <div style={{ maxWidth: 1300, margin: '0 auto' }}>
-          <Link to={`/site/${salon.slug}/collections`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 16, display: 'inline-block' }}>&larr; Back to Collections</Link>
+          <Link to={`/site/${cafe.slug}/collections`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 16, display: 'inline-block' }}>&larr; Back to Collections</Link>
           <h1 style={{ fontFamily: 'var(--sf-font-serif)', fontSize: '3rem', margin: 0, color: 'var(--sf-primary)' }}>Collection: Signature Styles</h1>
           <p style={{ fontSize: '1.1rem', color: 'var(--sf-text-light)', marginTop: 12 }}>Explore the best items in this category.</p>
         </div>
@@ -60,7 +60,7 @@ export default function CategoryDetailPage() {
           <div className="sf-grid">
             {services.length === 0 ? (
               [1, 2, 3, 4, 5, 6].map(i => (
-                <Link to={`/site/${salon.slug}/product/${i}`} key={i} className="sf-product-card">
+                <Link to={`/site/${cafe.slug}/product/${i}`} key={i} className="sf-product-card">
                   <div className="sf-product-media">
                     <img src={`https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop&sig=${i+10}`} alt="Sample Service" />
                   </div>
@@ -76,14 +76,14 @@ export default function CategoryDetailPage() {
               ))
             ) : (
               services.map(service => (
-                <Link to={`/site/${salon.slug}/product/${service.id}`} key={service.id} className="sf-product-card">
+                <Link to={`/site/${cafe.slug}/product/${service.id}`} key={service.id} className="sf-product-card">
                   <div className="sf-product-media">
                     <img src={`https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop&sig=${service.id}`} alt={service.name} />
                   </div>
                   <div className="sf-product-info">
                     <span className="sf-product-category">Signature Service</span>
                     <h3 className="sf-product-title">{service.name}</h3>
-                    <p className="sf-product-price">{salon.currency} {service.price}</p>
+                    <p className="sf-product-price">{cafe.currency} {service.price}</p>
                     <div style={{ marginTop: 'auto', paddingTop: '20px', paddingBottom: '24px' }}>
                       <span className="sf-btn-outline">Purchase Now</span>
                     </div>

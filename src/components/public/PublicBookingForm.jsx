@@ -14,7 +14,7 @@ const addMinutes = (value, minutes) => {
 };
 
 export default function PublicBookingForm({ slug, data, onSuccess, onTrack, initialServiceId = "" }) {
-  const branches = useMemo(() => data?.salon?.branches || [], [data]);
+  const branches = useMemo(() => data?.cafe?.branches || [], [data]);
   const services = useMemo(() => data?.services || [], [data]);
   const staff = useMemo(() => data?.staff || [], [data]);
   const defaultBranchId = branches[0]?.id || "";
@@ -56,7 +56,7 @@ export default function PublicBookingForm({ slug, data, onSuccess, onTrack, init
     setStatus({ loading: true, error: "", success: "" });
     try {
       const endAt = addMinutes(form.startAt, selectedService?.durationMin || 0);
-      const response = await api.post(`/public/salons/${slug}/book`, {
+      const response = await api.post(`/public/cafes/${slug}/book`, {
         customerName: form.customerName,
         customerPhone: form.customerPhone,
         customerEmail: form.customerEmail || undefined,

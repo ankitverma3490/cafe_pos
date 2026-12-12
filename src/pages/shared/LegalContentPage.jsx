@@ -14,15 +14,15 @@ export default function LegalContentPage({ scope = "global", title, contentKey }
         let businessName = "Skillify";
         let supportEmail = "";
 
-        if (scope === "salon" && slug) {
+        if (scope === "cafe" && slug) {
           // Salon-specific legal content
-          const response = await api.get(`/public/salon/${slug}`);
+          const response = await api.get(`/public/cafe/${slug}`);
           const legalContent = response.data?.legalContent || {};
           content = legalContent[contentKey] || "";
-          businessName = response.data?.salon?.name || "Skillify";
-          supportEmail = response.data?.salon?.email || "";
+          businessName = response.data?.cafe?.name || "Skillify";
+          supportEmail = response.data?.cafe?.email || "";
         } else {
-          // Global legal content from salon settings
+          // Global legal content from cafe settings
           const response = await api.get(`/public/legal${slug ? `?slug=${slug}` : ""}`);
           const data = response.data || {};
           content = data[contentKey] || "";
@@ -65,7 +65,7 @@ export default function LegalContentPage({ scope = "global", title, contentKey }
           <span style={{ color: "#fff", fontWeight: 700, fontSize: 16 }}>{state.businessName}</span>
         </div>
         <Link
-          to={scope === "salon" && slug ? `/site/${slug}` : "/login"}
+          to={scope === "cafe" && slug ? `/site/${slug}` : "/login"}
           style={{ color: "#94a3b8", fontSize: 13, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, fontWeight: 500 }}
         >
           ← Back to portal

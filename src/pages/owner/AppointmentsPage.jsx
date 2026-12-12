@@ -88,7 +88,7 @@ const getStaffIdsForAppointment = (row) => {
   const staffIds = new Set();
   (row.items || []).forEach((item) => {
     (item.assignedStaff || []).forEach((assignment) => {
-      if (assignment?.userSalonId) staffIds.add(assignment.userSalonId);
+      if (assignment?.userCafeId) staffIds.add(assignment.userCafeId);
     });
   });
   if (row.primaryStaffUserId) {
@@ -621,7 +621,7 @@ export default function AppointmentsPage() {
       const endAt = toLocalInput(item.endAt) || (service && startAt ? addMinutesToLocalInput(startAt, service.durationMin || DEFAULT_APPOINTMENT_DURATION_MINUTES) : "");
       return {
         serviceId: item.serviceId,
-        staffUserIds: (item.assignedStaff || []).map((assignment) => assignment.userSalonId),
+        staffUserIds: (item.assignedStaff || []).map((assignment) => assignment.userCafeId),
         startAt,
         endAt,
         notes: item.notes || ""
@@ -872,7 +872,7 @@ export default function AppointmentsPage() {
         if (!matched) return item;
         const newStart = toApiDateTime(matched.startAt);
         const newEnd = toApiDateTime(matched.endAt);
-        const newAssigned = (matched.staffUserIds || []).map((sid) => ({ userSalonId: sid }));
+        const newAssigned = (matched.staffUserIds || []).map((sid) => ({ userCafeId: sid }));
         return { ...item, startAt: newStart, endAt: newEnd, assignedStaff: newAssigned };
       });
       const sortedStarts = updatedItems.map((it) => it.startAt).filter(Boolean).sort();
@@ -936,7 +936,7 @@ export default function AppointmentsPage() {
           diffMin = Number(svc?.durationMin || DEFAULT_APPOINTMENT_DURATION_MINUTES);
         }
         const durationSlots = Math.max(1, Math.ceil(diffMin / APPOINTMENT_SLOT_MINUTES));
-        const itemStaffIds = (item.assignedStaff || []).map(a => a.userSalonId).filter(Boolean);
+        const itemStaffIds = (item.assignedStaff || []).map(a => a.userCafeId).filter(Boolean);
         const finalStaffIds = itemStaffIds.length > 0 ? itemStaffIds : getStaffIdsForAppointment(row);
         const itemWithAppt = { ...row, itemId: item.id, serviceId: item.serviceId, itemStartAt: itemStart, itemEndAt: itemEnd, durationSlots };
         finalStaffIds.forEach((staffId) => {
@@ -2671,7 +2671,7 @@ export default function AppointmentsPage() {
             {(hoveredAppt.appt.items || []).map((item, idx) => {
               const serviceName = item.service?.name || services.find(s => s.id === item.serviceId)?.name || "Service";
               
-              const staffIds = (item.assignedStaff || []).map(a => a.userSalonId).filter(Boolean);
+              const staffIds = (item.assignedStaff || []).map(a => a.userCafeId).filter(Boolean);
               let staffName = "Staff";
               if (staffIds.length > 0) {
                 staffName = staffIds.map(id => {

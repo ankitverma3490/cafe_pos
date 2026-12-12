@@ -70,7 +70,7 @@ export default function MyProfilePage() {
 
   const name = profileMeta?.user?.name || "Your Profile";
   const email = profileMeta?.user?.email || "";
-  const role = profileMeta?.salonRole || "STAFF";
+  const role = profileMeta?.cafeRole || "STAFF";
   const branch = profileMeta?.branch?.name || "All Branches";
   const initials = name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 

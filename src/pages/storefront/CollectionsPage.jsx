@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
 
 export default function CollectionsPage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
 
   const collections = [
     { id: 1, name: "Hair Styling & Cutting", img: "https://images.unsplash.com/photo-1595476108010-b4d1f10d5e43?q=80&w=800&auto=format&fit=crop", count: 12 },
@@ -22,7 +22,7 @@ export default function CollectionsPage() {
       <section className="sf-section">
         <div className="sf-grid">
           {collections.map(cat => (
-            <Link to={`/site/${salon.slug}/category/${cat.id}`} key={cat.id} className="sf-category-card">
+            <Link to={`/site/${cafe.slug}/category/${cat.id}`} key={cat.id} className="sf-category-card">
               <img src={cat.img} alt={cat.name} />
               <div className="sf-category-overlay">
                 <h3>{cat.name}</h3>

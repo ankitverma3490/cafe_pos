@@ -20,14 +20,14 @@ const SalonSettingsContext = createContext({
 
 export const SalonSettingsProvider = ({ children }) => {
   const { auth } = useAuth();
-  const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
+  const cafeId = auth?.cafeId || auth?.membership?.cafeId || auth?.membership?.cafe?.id || "global";
   const initialCurrency = useMemo(() => {
-    const cached = readSalonSettingsCache(salonId);
-    return extractCurrencyCodeFromSettings(cached) || normalizeCurrencyCode(auth?.membership?.salon?.currency || "INR");
-  }, [auth?.membership?.salon?.currency, salonId]);
+    const cached = readSalonSettingsCache(cafeId);
+    return extractCurrencyCodeFromSettings(cached) || normalizeCurrencyCode(auth?.membership?.cafe?.currency || "INR");
+  }, [auth?.membership?.cafe?.currency, cafeId]);
 
   const [currencyCode, setCurrencyCode] = useState(initialCurrency);
-  const [settings, setSettings] = useState(() => readSalonSettingsCache(salonId));
+  const [settings, setSettings] = useState(() => readSalonSettingsCache(cafeId));
 
   useEffect(() => {
     setCurrencyCode(initialCurrency);
@@ -55,7 +55,7 @@ export const SalonSettingsProvider = ({ children }) => {
         const nextCode = extractCurrencyCodeFromSettings(response.data);
         setCurrencyCode(nextCode);
         setSettings(response.data);
-        writeSalonSettingsCache(salonId, response.data);
+        writeSalonSettingsCache(cafeId, response.data);
       } catch (err) {
         if (err?.__sessionBlocked || err?.response?.status === 401) {
           stopped = true;
@@ -67,8 +67,8 @@ export const SalonSettingsProvider = ({ children }) => {
 
     const onSettingsUpdated = (event) => {
       if (!active) return;
-      const detailSalonId = event?.detail?.salonId || "global";
-      if (detailSalonId !== salonId) return;
+      const detailSalonId = event?.detail?.cafeId || "global";
+      if (detailSalonId !== cafeId) return;
       setCurrencyCode(extractCurrencyCodeFromSettings(event.detail.settings));
       setSettings(event.detail.settings);
     };
@@ -79,7 +79,7 @@ export const SalonSettingsProvider = ({ children }) => {
       stopped = true;
       window.removeEventListener(SETTINGS_UPDATED_EVENT, onSettingsUpdated);
     };
-  }, [auth, salonId]);
+  }, [auth, cafeId]);
 
   useEffect(() => {
     const ui = settings?.advancedSettings?.uiSettings || {};

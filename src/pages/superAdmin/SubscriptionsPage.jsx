@@ -6,11 +6,11 @@ import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
 
 
-const emptyForm = { salonId: "", planId: "", status: "ACTIVE", paymentStatus: "PAID", manualDiscount: 0, notes: "", startsAt: "", endsAt: "" };
+const emptyForm = { cafeId: "", planId: "", status: "ACTIVE", paymentStatus: "PAID", manualDiscount: 0, notes: "", startsAt: "", endsAt: "" };
 
 export default function SubscriptionsPage() {
   const [rows, setRows] = useState([]);
-  const [salons, setSalons] = useState([]);
+  const [cafes, setCafes] = useState([]);
   const [plans, setPlans] = useState([]);
   const [filters, setFilters] = useState({ q: "", status: "", paymentStatus: "" });
   const [form, setForm] = useState(emptyForm);
@@ -30,11 +30,11 @@ export default function SubscriptionsPage() {
           ...(nextFilters.paymentStatus ? { paymentStatus: nextFilters.paymentStatus } : {})
         }
       }),
-      api.get("/super-admin/salons"),
+      api.get("/super-admin/cafes"),
       api.get("/super-admin/plans")
     ]);
     setRows(subscriptionsResponse.data);
-    setSalons(salonsResponse.data);
+    setCafes(salonsResponse.data);
     setPlans(plansResponse.data);
     setLoading(false);
   };
@@ -49,12 +49,12 @@ export default function SubscriptionsPage() {
           ...(filters.paymentStatus ? { paymentStatus: filters.paymentStatus } : {})
         }
       }),
-      api.get("/super-admin/salons"),
+      api.get("/super-admin/cafes"),
       api.get("/super-admin/plans")
     ]).then(([subscriptionsResponse, salonsResponse, plansResponse]) => {
       if (!active) return;
       setRows(subscriptionsResponse.data);
-      setSalons(salonsResponse.data);
+      setCafes(salonsResponse.data);
       setPlans(plansResponse.data);
       setLoading(false);
     });
@@ -169,7 +169,7 @@ export default function SubscriptionsPage() {
           </div>
           <div className="badge-row">
             <span className="badge">Total {rows.length}</span>
-            <span className="badge">Cafes {salons.length}</span>
+            <span className="badge">Cafes {cafes.length}</span>
             <span className="badge">Plans {plans.length}</span>
           </div>
         </div>
@@ -209,9 +209,9 @@ export default function SubscriptionsPage() {
           <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
             <label>
               <span className="muted">Cafe</span>
-              <CustomDropdown value={form.salonId} onChange={(event) => setForm({ ...form, salonId: event.target.value })}>
+              <CustomDropdown value={form.cafeId} onChange={(event) => setForm({ ...form, cafeId: event.target.value })}>
               <option value="">Select cafe</option>
-              {salons.map((salon) => <option key={salon.id} value={salon.id}>{salon.name}</option>)}
+              {cafes.map((cafe) => <option key={cafe.id} value={cafe.id}>{cafe.name}</option>)}
             </CustomDropdown>
             </label>
             <label>
@@ -272,7 +272,7 @@ export default function SubscriptionsPage() {
 
             return (
               <div key={row.id} style={{ padding: "10px 0", borderTop: "1px solid #e2e8f0" }}>
-                <strong>{row.salon?.name}</strong> - {row.plan?.name}
+                <strong>{row.cafe?.name}</strong> - {row.plan?.name}
                 <div className="item-meta">Status {row.status} | Payment {row.paymentStatus || "PENDING"}</div>
                 <div className="item-meta">Discount {String(row.manualDiscount || 0)} | Ends {new Date(row.endsAt).toLocaleDateString()}</div>
                 <div className="item-meta">{row.notes || "No notes"}</div>

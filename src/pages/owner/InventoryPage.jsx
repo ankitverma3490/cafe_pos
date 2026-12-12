@@ -526,7 +526,7 @@ export default function InventoryPage() {
 
       if (vendorEmail) {
         try {
-          const salonName = auth?.membership?.salonName || "Cafe";
+          const cafeName = auth?.membership?.cafeName || "Cafe";
           const placedBy = auth?.user?.name || "";
           const branch = branches.find((b) => b.id === (purchaseOrderForm.branchId || createdOrder?.branchId));
           const orderNumber = createdOrder?.orderNumber || "PO";
@@ -547,7 +547,7 @@ export default function InventoryPage() {
           const message = [
             `Hello ${vendor?.firmName || vendor?.name || "Vendor"},`,
             ``,
-            `A new Purchase Order has been placed by ${salonName}${branch?.name ? ` (${branch.name})` : ""}.`,
+            `A new Purchase Order has been placed by ${cafeName}${branch?.name ? ` (${branch.name})` : ""}.`,
             ``,
             `Order Number: ${orderNumber}`,
             `Order Date: ${orderDate}`,
@@ -570,7 +570,7 @@ export default function InventoryPage() {
           await api.post("/owner/whatsapp/send-manual", {
             channel: "EMAIL",
             email: vendorEmail,
-            templateType: `New Purchase Order ${orderNumber} from ${salonName}`,
+            templateType: `New Purchase Order ${orderNumber} from ${cafeName}`,
             message
           });
           emailNotice = ` Requirement email sent to ${vendorEmail}.`;

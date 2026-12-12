@@ -10,7 +10,7 @@ export default function CustomerLoginPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const defaults = useMemo(() => ({
-    salonSlug: location.state?.salonSlug || searchParams.get("salonSlug") || "",
+    cafeSlug: location.state?.cafeSlug || searchParams.get("cafeSlug") || "",
     emailOrPhone: location.state?.emailOrPhone || "",
     password: ""
   }), [location.state, searchParams]);
@@ -54,14 +54,14 @@ export default function CustomerLoginPage() {
             <PageLoader title="Opening your portal" message="We are connecting your customer account to the right cafe workspace." />
           ) : (
             <>
-          {!form.salonSlug ? (
+          {!form.cafeSlug ? (
             <EmptyState title="Cafe slug still needed" message="If the cafe shared a direct portal link, the slug will prefill automatically. Otherwise enter the storefront slug once and continue." />
           ) : null}
           <p className="muted">Use your cafe slug once, then sign in with your email or phone and password.</p>
           <form className="form-grid" onSubmit={submit}>
             <label>
               <span className="muted">Cafe slug</span>
-              <input placeholder="Cafe slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
+              <input placeholder="Cafe slug" value={form.cafeSlug} onChange={(event) => setForm({ ...form, cafeSlug: event.target.value })} />
             </label>
             <label>
               <span className="muted">Email or phone</span>

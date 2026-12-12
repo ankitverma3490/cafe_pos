@@ -82,10 +82,10 @@ const formatApiError = (error, fallback) => {
 };
 
 export default function SalonsPage() {
-  const [salons, setSalons] = useState([]);
+  const [cafes, setCafes] = useState([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [selectedSalon, setSelectedSalon] = useState(null);
+  const [selectedCafe, setSelectedCafe] = useState(null);
   const [editingId, setEditingId] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [featureFlags, setFeatureFlags] = useState(defaultFlags);
@@ -98,7 +98,7 @@ export default function SalonsPage() {
   const load = async (nextQuery = query, nextStatus = statusFilter) => {
     setLoading(true);
     try {
-      setSalons((await api.get("/super-admin/salons", {
+      setCafes((await api.get("/super-admin/cafes", {
         params: {
           ...(nextQuery ? { q: nextQuery } : {}),
           ...(nextStatus ? { status: nextStatus } : {})
@@ -111,14 +111,14 @@ export default function SalonsPage() {
 
   useEffect(() => {
     let active = true;
-    api.get("/super-admin/salons", {
+    api.get("/super-admin/cafes", {
       params: {
         ...(query ? { q: query } : {}),
         ...(statusFilter ? { status: statusFilter } : {})
       }
     }).then((response) => {
       if (active) {
-        setSalons(response.data);
+        setCafes(response.data);
         setLoading(false);
       }
     });
@@ -143,10 +143,10 @@ export default function SalonsPage() {
         featureFlags
       };
       if (editingId) {
-        await api.patch(`/super-admin/salons/${editingId}`, payload);
+        await api.patch(`/super-admin/cafes/${editingId}`, payload);
         setStatus({ error: "", success: "Cafe updated." });
       } else {
-        await api.post("/super-admin/salons", payload);
+        await api.post("/super-admin/cafes", payload);
         setStatus({ error: "", success: "Cafe created." });
       }
       resetForm();
@@ -156,55 +156,55 @@ export default function SalonsPage() {
     }
   };
 
-  const openDetail = async (salonId) => {
+  const openDetail = async (cafeId) => {
     setDetailLoading(true);
     try {
-      const response = await api.get(`/super-admin/salons/${salonId}`);
-      setSelectedSalon(response.data);
+      const response = await api.get(`/super-admin/cafes/${cafeId}`);
+      setSelectedCafe(response.data);
     } finally {
       setDetailLoading(false);
     }
   };
 
-  const startEdit = (salon) => {
+  const startEdit = (cafe) => {
     setEditingId(cafe.id);
     setForm({
-      name: salon.name || "",
-      slug: salon.slug || "",
-      businessType: salon.businessType || "Cafe",
-      email: salon.email || "",
-      phone: salon.phone || "",
-      address: salon.address || "",
-      city: salon.city || "",
-      country: salon.country || "",
-      timezone: salon.timezone || "",
-      currency: salon.currency || "PKR",
-      taxRate: Number(salon.taxRate || 0),
-      trialStartsAt: salon.trialStartsAt ? new Date(salon.trialStartsAt).toISOString().slice(0, 10) : "",
-      trialEndsAt: salon.trialEndsAt ? new Date(salon.trialEndsAt).toISOString().slice(0, 10) : "",
-      internalNote: salon.internalNote || "",
+      name: cafe.name || "",
+      slug: cafe.slug || "",
+      businessType: cafe.businessType || "Cafe",
+      email: cafe.email || "",
+      phone: cafe.phone || "",
+      address: cafe.address || "",
+      city: cafe.city || "",
+      country: cafe.country || "",
+      timezone: cafe.timezone || "",
+      currency: cafe.currency || "PKR",
+      taxRate: Number(cafe.taxRate || 0),
+      trialStartsAt: cafe.trialStartsAt ? new Date(cafe.trialStartsAt).toISOString().slice(0, 10) : "",
+      trialEndsAt: cafe.trialEndsAt ? new Date(cafe.trialEndsAt).toISOString().slice(0, 10) : "",
+      internalNote: cafe.internalNote || "",
       ownerName: "",
       ownerEmail: "",
       ownerPassword: ""
     });
-    setFeatureFlags({ ...defaultFlags, ...(salon.featureFlags || {}) });
+    setFeatureFlags({ ...defaultFlags, ...(cafe.featureFlags || {}) });
   };
 
-  const updateStatus = async (salonId, nextStatus) => {
-    await api.patch(`/super-admin/salons/${salonId}/status`, { status: nextStatus });
+  const updateStatus = async (cafeId, nextStatus) => {
+    await api.patch(`/super-admin/cafes/${cafeId}/status`, { status: nextStatus });
     await load();
-    await openDetail(salonId);
+    await openDetail(cafeId);
   };
 
-  const toggleFeature = async (salonId, key, currentFlags) => {
+  const toggleFeature = async (cafeId, key, currentFlags) => {
     const nextFlags = { ...defaultFlags, ...(currentFlags || {}), [key]: currentFlags?.[key] === false ? true : false };
-    await api.patch(`/super-admin/salons/${salonId}/features`, { featureFlags: nextFlags });
+    await api.patch(`/super-admin/cafes/${cafeId}/features`, { featureFlags: nextFlags });
     await load();
-    await openDetail(salonId);
+    await openDetail(cafeId);
   };
 
-  const impersonate = async (salonId) => {
-    const response = await api.post(`/super-admin/salons/${salonId}/impersonate`);
+  const impersonate = async (cafeId) => {
+    const response = await api.post(`/super-admin/cafes/${cafeId}/impersonate`);
     setStatus({ error: "", success: response.data.message });
   };
 
@@ -219,7 +219,7 @@ export default function SalonsPage() {
             <p style={{ marginBottom: 0 }}>Create, activate, suspend, and inspect every tenant from one control surface.</p>
           </div>
           <div className="badge-row">
-            <span className="badge">Total {salons.length}</span>
+            <span className="badge">Total {cafes.length}</span>
             <span className="badge">Features {activeFeatureCount}</span>
           </div>
         </div>
@@ -291,7 +291,7 @@ export default function SalonsPage() {
         <div className="panel-card">
           <div className="section-heading">
             <h3>Tenant Directory</h3>
-            <span className="badge">{salons.length} cafes</span>
+            <span className="badge">{cafes.length} cafes</span>
           </div>
           <div className="list-stack">
             {loading ? (
@@ -300,22 +300,22 @@ export default function SalonsPage() {
                 title="Loading cafe directory"
                 message="Pulling tenant status, locations, and plan assignments."
               />
-            ) : salons.length ? (
-              salons.map((salon) => (
-                <div key={salon.id} className="list-item">
+            ) : cafes.length ? (
+              cafes.map((cafe) => (
+                <div key={cafe.id} className="list-item">
                   <div className="item-head">
                     <div>
-                      <strong>{salon.name}</strong>
-                      <div className="item-meta">{salon.businessType || "Cafe"} | {salon.city || "-"}, {salon.country || "-"}</div>
-                      <div className="item-meta">{salon.status}</div>
+                      <strong>{cafe.name}</strong>
+                      <div className="item-meta">{cafe.businessType || "Cafe"} | {cafe.city || "-"}, {cafe.country || "-"}</div>
+                      <div className="item-meta">{cafe.status}</div>
                     </div>
-                    <span className="badge">{salon.subscriptions?.[0]?.plan?.name || "No plan"}</span>
+                    <span className="badge">{cafe.subscriptions?.[0]?.plan?.name || "No plan"}</span>
                   </div>
                   <div className="inline-actions" style={{ marginTop: 10 }}>
-                    <button type="button" className="secondary-button" onClick={() => openDetail(salon.id)}>View Detail</button>
-                    <button type="button" className="secondary-button" onClick={() => startEdit(salon)}>Edit</button>
-                    <button type="button" onClick={() => updateStatus(salon.id, "ACTIVE")}>Activate</button>
-                    <button type="button" className="danger-button" onClick={() => updateStatus(salon.id, "SUSPENDED")}>Suspend</button>
+                    <button type="button" className="secondary-button" onClick={() => openDetail(cafe.id)}>View Detail</button>
+                    <button type="button" className="secondary-button" onClick={() => startEdit(cafe)}>Edit</button>
+                    <button type="button" onClick={() => updateStatus(cafe.id, "ACTIVE")}>Activate</button>
+                    <button type="button" className="danger-button" onClick={() => updateStatus(cafe.id, "SUSPENDED")}>Suspend</button>
                   </div>
                 </div>
               ))
@@ -331,7 +331,7 @@ export default function SalonsPage() {
 
       <div className="panel-card" style={{ marginTop: 18 }}>
         <h3>Cafe Detail</h3>
-        {!selectedSalon && !detailLoading && (
+        {!selectedCafe && !detailLoading && (
           <EmptyState
             title="Pick a cafe to inspect"
             message="Owner users, subscriptions, feature access, and usage relationships will appear here."
@@ -344,37 +344,37 @@ export default function SalonsPage() {
             message="Preparing owner, subscription, and feature access details."
           />
         )}
-        {selectedSalon && (
+        {selectedCafe && (
           <>
             <div className="item-head">
               <div>
-                <p><strong>{selectedSalon.name}</strong></p>
-                <p>{selectedSalon.businessType || "Cafe"} | {selectedSalon.status}</p>
-                <p>{selectedSalon.email || "-"} | {selectedSalon.phone || "-"}</p>
-                <p>{selectedSalon.address || "-"}</p>
-                <p>{selectedSalon.city || "-"}, {selectedSalon.country || "-"} | {selectedSalon.timezone || "-"}</p>
-                <p>Currency {selectedSalon.currency || "PKR"} | Tax {String(selectedSalon.taxRate || 0)}%</p>
-                <p>Trial: {selectedSalon.trialStartsAt ? new Date(selectedSalon.trialStartsAt).toLocaleDateString() : "-"} to {selectedSalon.trialEndsAt ? new Date(selectedSalon.trialEndsAt).toLocaleDateString() : "-"}</p>
-                <p>Internal note: {selectedSalon.internalNote || "-"}</p>
+                <p><strong>{selectedCafe.name}</strong></p>
+                <p>{selectedCafe.businessType || "Cafe"} | {selectedCafe.status}</p>
+                <p>{selectedCafe.email || "-"} | {selectedCafe.phone || "-"}</p>
+                <p>{selectedCafe.address || "-"}</p>
+                <p>{selectedCafe.city || "-"}, {selectedCafe.country || "-"} | {selectedCafe.timezone || "-"}</p>
+                <p>Currency {selectedCafe.currency || "PKR"} | Tax {String(selectedCafe.taxRate || 0)}%</p>
+                <p>Trial: {selectedCafe.trialStartsAt ? new Date(selectedCafe.trialStartsAt).toLocaleDateString() : "-"} to {selectedCafe.trialEndsAt ? new Date(selectedCafe.trialEndsAt).toLocaleDateString() : "-"}</p>
+                <p>Internal note: {selectedCafe.internalNote || "-"}</p>
               </div>
               <div className="inline-actions">
-                <button type="button" className="secondary-button" onClick={() => impersonate(selectedSalon.id)}>Impersonate Placeholder</button>
+                <button type="button" className="secondary-button" onClick={() => impersonate(selectedCafe.id)}>Impersonate Placeholder</button>
               </div>
             </div>
             <div className="badge-row">
-              <span className="badge">Branches {selectedSalon.branches.length}</span>
-              <span className="badge">Services {selectedSalon.services.length}</span>
-              <span className="badge">Customers {selectedSalon.customers.length}</span>
-              <span className="badge">Users {selectedSalon.users.length}</span>
+              <span className="badge">Branches {selectedCafe.branches.length}</span>
+              <span className="badge">Services {selectedCafe.services.length}</span>
+              <span className="badge">Customers {selectedCafe.customers.length}</span>
+              <span className="badge">Users {selectedCafe.users.length}</span>
             </div>
             <h4>Users</h4>
-            {selectedSalon.users.length ? selectedSalon.users.map((item) => (
+            {selectedCafe.users.length ? selectedCafe.users.map((item) => (
               <div key={item.id} style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}>
-                {item.user.name} - {item.salonRole} - Login {item.user.isActive ? "Active" : "Inactive"}
+                {item.user.name} - {item.cafeRole} - Login {item.user.isActive ? "Active" : "Inactive"}
               </div>
             )) : <EmptyState title="No linked cafe users" message="Owner and staff accounts will appear here once assigned." />}
             <h4>Subscriptions</h4>
-            {selectedSalon.subscriptions.length ? selectedSalon.subscriptions.map((subscription) => (
+            {selectedCafe.subscriptions.length ? selectedCafe.subscriptions.map((subscription) => (
               <div key={subscription.id} style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}>
                 {subscription.plan?.name} - {subscription.status} - Payment {subscription.paymentStatus || "PENDING"}
                 <div className="item-meta">Discount {String(subscription.manualDiscount || 0)} | Ends {new Date(subscription.endsAt).toLocaleDateString()}</div>
@@ -382,12 +382,12 @@ export default function SalonsPage() {
             )) : <EmptyState title="No subscriptions yet" message="Active or trial subscription records will surface here for this cafe." />}
             <h4>Feature Flags</h4>
             {featureFlagKeys.map((key) => {
-              const value = selectedSalon.featureFlags?.[key];
+              const value = selectedCafe.featureFlags?.[key];
               return (
                 <div key={key} style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}>
                   <strong>{key}</strong> - {String(value)}
                   <div style={{ marginTop: 6 }}>
-                    <button type="button" onClick={() => toggleFeature(selectedSalon.id, key, selectedSalon.featureFlags)}>
+                    <button type="button" onClick={() => toggleFeature(selectedCafe.id, key, selectedCafe.featureFlags)}>
                       {value === false ? "Enable" : "Disable"}
                     </button>
                   </div>

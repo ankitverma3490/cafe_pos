@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
 export default function ProductDetailPage() {
-  const { salon, addToCart } = useOutletContext();
+  const { cafe, addToCart } = useOutletContext();
   const { id } = useParams();
   const [qty, setQty] = useState(1);
 
@@ -17,7 +17,7 @@ export default function ProductDetailPage() {
 
   return (
     <div style={{ maxWidth: 1300, margin: '0 auto', padding: '60px 20px' }}>
-      <Link to={`/site/${salon.slug}/collections`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 32, display: 'inline-block' }}>&larr; Back</Link>
+      <Link to={`/site/${cafe.slug}/collections`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 32, display: 'inline-block' }}>&larr; Back</Link>
       
       <div className="sf-product-detail-layout">
         <div className="sf-product-image-container">
@@ -32,7 +32,7 @@ export default function ProductDetailPage() {
           </div>
 
           <h1 className="sf-product-headline">{product.name}</h1>
-          <p className="sf-product-price-large">{salon.currency} {product.price.toFixed(2)}</p>
+          <p className="sf-product-price-large">{cafe.currency} {product.price.toFixed(2)}</p>
           
           <div className="sf-product-divider"></div>
 

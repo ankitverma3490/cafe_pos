@@ -606,7 +606,7 @@ export default function PosPage() {
       const [contextResponse, closingResponse, catRes] = await Promise.all([
         api.get("/owner/pos/context", { params }),
         api.get("/owner/pos/day-closing", { params: branchId ? { branchId } : {} }),
-        api.get("/owner/service-categories", { params: branchId ? { branchId } : {} })
+        api.get("/owner/menu-categories", { params: branchId ? { branchId } : {} })
       ]);
       if (requestId !== contextRequestRef.current) return;
       applyContext(contextResponse, closingResponse, catRes, customerId, branchId);
@@ -1064,7 +1064,7 @@ export default function PosPage() {
           packageId: pkg?.id === "CUSTOM" ? "CUSTOM" : pkg?.id || "CUSTOM",
           name: pkg?.name || "Custom Package",
           staffUserId: pkgDraft.staffId || "",
-          staffUserSalonId: pkgDraft.staffId || "",
+          staffUserCafeId: pkgDraft.staffId || "",
           qty: 1,
           unitPrice: price,
           originalUnitPrice: price,
@@ -1219,7 +1219,7 @@ export default function PosPage() {
           membershipPlanId: mem.id === "CUSTOM" ? "CUSTOM" : mem.id || "CUSTOM",
           name: mem.name || "Custom Membership",
           staffUserId: memDraft.staffId || "",
-          staffUserSalonId: memDraft.staffId || "",
+          staffUserCafeId: memDraft.staffId || "",
           qty: 1,
           unitPrice: price,
           originalUnitPrice: price,
@@ -1325,7 +1325,7 @@ export default function PosPage() {
           giftCardId: gc?.id === "CUSTOM" ? "" : (gc?.id || ""),
           name: gc?.name || "Gift Card",
           staffUserId: gcDraft.staffId || "",
-          staffUserSalonId: gcDraft.staffId || "",
+          staffUserCafeId: gcDraft.staffId || "",
           qty: 1,
           unitPrice: price,
           originalUnitPrice: price,
@@ -2026,7 +2026,7 @@ export default function PosPage() {
                         </td>
                         <td>
                           {item.itemType === "SERVICE" || item.itemType === "PACKAGE" || item.itemType === "MEMBERSHIP" || item.itemType === "GIFT_CARD" ? (
-                            <CustomDropdown className="pos-cart-select" value={item.staffUserSalonId || item.staffUserId || ""} onChange={(e) => updateItem(index, { staffUserSalonId: e.target.value, staffUserId: e.target.value })}>
+                            <CustomDropdown className="pos-cart-select" value={item.staffUserCafeId || item.staffUserId || ""} onChange={(e) => updateItem(index, { staffUserCafeId: e.target.value, staffUserId: e.target.value })}>
                               <option value="">Assign staff</option>
                               {getEligibleStaffUsers(item).map((u) => <option key={u.id} value={u.id}>{u.user?.name}</option>)}
                             </CustomDropdown>
@@ -3278,7 +3278,7 @@ export default function PosPage() {
               <button type="button" onClick={async () => {
                 try {
                   const serviceToUpdate = context.services.find(s => s.id === reminderModalDraft.serviceId);
-                  await api.patch(`/owner/services/${reminderModalDraft.serviceId}`, {
+                  await api.patch(`/owner/menu-items/${reminderModalDraft.serviceId}`, {
                     name: reminderModalDraft.serviceName,
                     price: Number(serviceToUpdate?.price || 0),
                     durationMin: Number(serviceToUpdate?.durationMin || 30),

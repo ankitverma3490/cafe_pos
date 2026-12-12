@@ -86,7 +86,7 @@ export default function MyDashboardPage() {
     }
   }, [data.profile?.attendanceEnrollmentPhotoUrl]);
 
-  const isManager = data.profile?.salonRole === "MANAGER";
+  const isManager = data.profile?.cafeRole === "MANAGER";
 
   useEffect(() => {
     if (!loading && !loadError && data.profile && !isManager && !data.todayAttendance && !autoOpenedRef.current) {

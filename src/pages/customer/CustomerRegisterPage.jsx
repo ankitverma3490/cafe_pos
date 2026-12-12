@@ -9,7 +9,7 @@ import IndianPhoneInput from "../../components/IndianPhoneInput";
 export default function CustomerRegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [form, setForm] = useState({ salonSlug: searchParams.get("salonSlug") || "", name: "", phone: "", email: "", password: "" });
+  const [form, setForm] = useState({ cafeSlug: searchParams.get("cafeSlug") || "", name: "", phone: "", email: "", password: "" });
   const [status, setStatus] = useState({ error: "", success: "", loading: false });
 
   const submit = async (event) => {
@@ -18,7 +18,7 @@ export default function CustomerRegisterPage() {
     try {
       await customerApi.post("/customer/register", form);
       setStatus({ error: "", success: "Account created. You can now login.", loading: false });
-      navigate("/customer/login", { state: { salonSlug: form.salonSlug, emailOrPhone: form.email || form.phone } });
+      navigate("/customer/login", { state: { cafeSlug: form.cafeSlug, emailOrPhone: form.email || form.phone } });
     } catch (error) {
       setStatus({ error: formatApiError(error, "Could not create customer account"), success: "", loading: false });
     }
@@ -49,14 +49,14 @@ export default function CustomerRegisterPage() {
             <PageLoader title="Creating your portal account" message="We are linking your customer identity to the selected cafe." />
           ) : (
             <>
-          {!form.salonSlug ? (
+          {!form.cafeSlug ? (
             <EmptyState title="Waiting for cafe slug" message="The cafe slug connects your new account to the right booking, storefront, and invoice history. Ask the business to share it if needed." />
           ) : null}
           <p className="muted">Use the cafe slug shared by the business so your account connects to the right storefront and history.</p>
           <form className="form-grid" onSubmit={submit}>
             <label>
               <span className="muted">Cafe slug</span>
-              <input placeholder="Cafe slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
+              <input placeholder="Cafe slug" value={form.cafeSlug} onChange={(event) => setForm({ ...form, cafeSlug: event.target.value })} />
             </label>
             <label>
               <span className="muted">Full name</span>

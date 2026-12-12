@@ -94,7 +94,7 @@ export default function PosDashboardPage() {
           discountPct: 0,
           taxPct: pkg.taxPct || 0,
           staffUserId: pkgDraft.staffId || "",
-          staffUserSalonId: pkgDraft.staffId || "",
+          staffUserCafeId: pkgDraft.staffId || "",
           metaData: pkgDraft
         }
       ]
@@ -120,7 +120,7 @@ export default function PosDashboardPage() {
           discountPct: 0,
           taxPct: 0,
           staffUserId: gcDraft.staffId || "",
-          staffUserSalonId: gcDraft.staffId || "",
+          staffUserCafeId: gcDraft.staffId || "",
           metaData: gcDraft
         }
       ]
@@ -146,7 +146,7 @@ export default function PosDashboardPage() {
           discountPct: 0,
           taxPct: mem.taxPct || 0,
           staffUserId: memDraft.staffId || "",
-          staffUserSalonId: memDraft.staffId || "",
+          staffUserCafeId: memDraft.staffId || "",
           metaData: memDraft
         }
       ]
@@ -227,7 +227,7 @@ export default function PosDashboardPage() {
       const branchParams = selectedBranchId ? { branchId: selectedBranchId } : {};
       const [contextResponse, categoryResponse, settingsResponse] = await Promise.all([
         api.get("/owner/pos/context", { params: branchParams }),
-        api.get("/owner/service-categories", { params: branchParams }),
+        api.get("/owner/menu-categories", { params: branchParams }),
         api.get("/owner/settings")
       ]);
       setPosContext({
@@ -292,7 +292,7 @@ export default function PosDashboardPage() {
       items: sourceItems.map((item) => ({
         ...item,
         itemType: item.itemType || (item.productId ? "PRODUCT" : "SERVICE"),
-        staffUserSalonId: item.staffUserSalonId || item.staffUserId || "",
+        staffUserCafeId: item.staffUserCafeId || item.staffUserId || "",
         qty: Number(item.qty || 1),
         unitPrice: Number(item.unitPrice || 0),
         originalUnitPrice: Number(item.originalUnitPrice || item.unitPrice || 0),
@@ -310,9 +310,9 @@ export default function PosDashboardPage() {
   }, [detail, invoiceDetail]);
 
   const activeInvoiceId = invoiceDetail?.id || detail?.id || null;
-  const salonName = auth?.membership?.salon?.name || auth?.membership?.salonName || "";
-  const salonPhone = auth?.membership?.salon?.phone || "";
-  const salonAddress = auth?.membership?.salon?.address || detail?.branch?.address || detail?.branch?.name || "Main branch";
+  const cafeName = auth?.membership?.cafe?.name || auth?.membership?.cafeName || "";
+  const cafePhone = auth?.membership?.cafe?.phone || "";
+  const cafeAddress = auth?.membership?.cafe?.address || detail?.branch?.address || detail?.branch?.name || "Main branch";
 
   const productCategories = useMemo(() => {
     const cats = new Map();
@@ -376,7 +376,7 @@ export default function PosDashboardPage() {
           discountPct: autoDiscPct,
           taxPct: product.taxPct || 0,
           staffUserId: "",
-          staffUserSalonId: "",
+          staffUserCafeId: "",
           variationName: ""
         }
       ]
@@ -406,7 +406,7 @@ export default function PosDashboardPage() {
           discountPct: autoDiscPct,
           taxPct: product.taxPct || 0,
           staffUserId: "",
-          staffUserSalonId: "",
+          staffUserCafeId: "",
           variationName: variation.name || ""
         }
       ]
@@ -519,7 +519,7 @@ export default function PosDashboardPage() {
           itemType: "SERVICE",
           serviceId: service.id,
           serviceName: service.name,
-          staffUserSalonId: "",
+          staffUserCafeId: "",
           qty: 1,
           unitPrice: Number(service.price || 0),
           originalUnitPrice: Number(service.price || 0),
@@ -792,7 +792,7 @@ export default function PosDashboardPage() {
           productId: item.productId,
           productName: item.productName,
           serviceName: item.serviceName,
-          staffUserSalonId: item.staffUserSalonId,
+          staffUserCafeId: item.staffUserCafeId,
           qty: Number(item.qty || 1),
           unitPrice: Number(item.unitPrice || 0),
           taxPct: Number(item.taxPct || 0),
@@ -923,7 +923,7 @@ export default function PosDashboardPage() {
           <div>
             <h1 style={{ margin: "0 0 4px 0", fontSize: "2.2rem" }}>POS Dashboard</h1>
             <p style={{ margin: 0, color: "#64748b", fontSize: "1rem" }}>
-              Unified billing and point-of-sale overview for your salon.
+              Unified billing and point-of-sale overview for your cafe.
             </p>
           </div>
         </div>
@@ -1338,10 +1338,10 @@ export default function PosDashboardPage() {
                                 )}
                               </div>
                               <div>
-                                <CustomDropdown value={item.staffUserSalonId || ""} onChange={(event) => updateItem(index, { staffUserSalonId: event.target.value })} style={{ width: "100%", padding: 4, borderRadius: 4, border: "1px solid #cbd5e1" }} disabled={!isEditing}>
+                                <CustomDropdown value={item.staffUserCafeId || ""} onChange={(event) => updateItem(index, { staffUserCafeId: event.target.value })} style={{ width: "100%", padding: 4, borderRadius: 4, border: "1px solid #cbd5e1" }} disabled={!isEditing}>
                                   <option value="">Select Staff</option>
-                                  {(posContext.staffUsers || []).map((userSalon) => (
-                                    <option key={userSalon.id} value={userSalon.id}>{userSalon.user?.name}</option>
+                                  {(posContext.staffUsers || []).map((userCafe) => (
+                                    <option key={userCafe.id} value={userCafe.id}>{userCafe.user?.name}</option>
                                   ))}
                                 </CustomDropdown>
                               </div>
@@ -2069,9 +2069,9 @@ export default function PosDashboardPage() {
       {billInvoice ? (
         <PosReceipt
           invoice={billInvoice}
-          salonName={salonName}
-          salonAddress={salonAddress}
-          salonPhone={salonPhone}
+          cafeName={cafeName}
+          cafeAddress={cafeAddress}
+          cafePhone={cafePhone}
           currencyCode={currencyCode}
           onClose={() => setBillInvoice(null)}
           onPrint={() => window.print()}

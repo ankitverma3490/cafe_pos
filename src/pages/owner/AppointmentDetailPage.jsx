@@ -166,7 +166,7 @@ export default function AppointmentDetailPage() {
                   <div className="item-meta">{new Date(item.startAt).toLocaleString()} - {new Date(item.endAt).toLocaleString()}</div>
                   <div className="badge-row">
                     {(item.assignedStaff || []).map((assignment) => (
-                      <span key={assignment.id} className="badge">{assignment.userSalon?.user?.name}</span>
+                      <span key={assignment.id} className="badge">{assignment.userCafe?.user?.name}</span>
                     ))}
                   </div>
                   {(item.service?.consumables || []).length > 0 && (
@@ -263,7 +263,7 @@ export default function AppointmentDetailPage() {
                 const price = Number(svc?.price || 0);
                 const taxRate = Number(svc?.taxRate || 0);
                 const lineTotal = price + (price * taxRate) / 100;
-                const staffNames = (item.assignedStaff || []).map((a) => a.userSalon?.user?.name).filter(Boolean).join(", ");
+                const staffNames = (item.assignedStaff || []).map((a) => a.userCafe?.user?.name).filter(Boolean).join(", ");
                 const consumables = svc?.consumables || [];
 
                 return (

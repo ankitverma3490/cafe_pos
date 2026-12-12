@@ -356,7 +356,7 @@ export default function CustomersPage() {
 
   const fetchServices = async () => {
     try {
-      const res = await api.get("/owner/services");
+      const res = await api.get("/owner/menu-items");
       setServices(res.data || []);
     } catch (e) {
       console.error("Failed to load services", e);
@@ -3063,7 +3063,7 @@ export default function CustomersPage() {
             {/* Preview Card */}
             <div style={{ background: "#fdf4ff", border: "1px solid #fbcfe8", borderRadius: 8, padding: "16px", marginBottom: "24px", width: "300px" }}>
               <div style={{ color: "var(--accent, #3b82f6)", fontWeight: 800, fontSize: "0.85rem", marginBottom: "8px", textTransform: "uppercase" }}>
-                {giftCardForm.title || `${settings?.salonName || "CAFE"} - GIFT CARD`}
+                {giftCardForm.title || `${settings?.cafeName || "CAFE"} - GIFT CARD`}
               </div>
               <div style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "4px" }}>Fee: ₹ {giftCardForm.amount || "1000"}</div>
               <div style={{ fontSize: "0.85rem", color: "#64748b" }}>Validity: {giftCardForm.validityDays || 30} Days</div>
@@ -3720,9 +3720,9 @@ export default function CustomersPage() {
       {selectedBillInvoice && (
         <PosReceipt
           invoice={selectedBillInvoice}
-          salonName={auth?.membership?.salon?.name || auth?.membership?.salonName || ""}
-          salonAddress={auth?.membership?.salon?.address || selectedBillInvoice?.branch?.address || selectedBillInvoice?.branch?.name || "Main branch"}
-          salonPhone={auth?.membership?.salon?.phone || selectedBillInvoice?.branch?.phone || ""}
+          cafeName={auth?.membership?.cafe?.name || auth?.membership?.cafeName || ""}
+          cafeAddress={auth?.membership?.cafe?.address || selectedBillInvoice?.branch?.address || selectedBillInvoice?.branch?.name || "Main branch"}
+          cafePhone={auth?.membership?.cafe?.phone || selectedBillInvoice?.branch?.phone || ""}
           currencyCode={currencyCode}
           onClose={() => setSelectedBillInvoice(null)}
           onPrint={() => window.print()}

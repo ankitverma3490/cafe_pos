@@ -81,10 +81,10 @@ export default function CustomerPortalPage() {
   };
 
   const portalContext = data?.portalContext || session?.customer || null;
-  const storefrontSlug = portalContext?.storefrontSlug || portalContext?.salonSlug || "";
-  const bookingLink = storefrontSlug ? `/salon/${storefrontSlug}/book` : "";
-  const shopLink = storefrontSlug ? `/salon/${storefrontSlug}/shop` : "";
-  const catalogLink = storefrontSlug ? `/salon/${storefrontSlug}` : "";
+  const storefrontSlug = portalContext?.storefrontSlug || portalContext?.cafeSlug || "";
+  const bookingLink = storefrontSlug ? `/cafe/${storefrontSlug}/book` : "";
+  const shopLink = storefrontSlug ? `/cafe/${storefrontSlug}/shop` : "";
+  const catalogLink = storefrontSlug ? `/cafe/${storefrontSlug}` : "";
 
   const saveProfile = async (event) => {
     event.preventDefault();
@@ -143,9 +143,9 @@ export default function CustomerPortalPage() {
               Track appointments, orders, invoices, points, and offers from one cafe-aware workspace.
             </p>
           </div>
-          {portalContext?.salonName ? (
+          {portalContext?.cafeName ? (
             <div className="badge-row">
-              <span className="badge">{portalContext.salonName}</span>
+              <span className="badge">{portalContext.cafeName}</span>
               {storefrontSlug ? <span className="badge">{storefrontSlug}</span> : null}
             </div>
           ) : null}
@@ -154,7 +154,7 @@ export default function CustomerPortalPage() {
       <div className="two-col" style={{ alignItems: "start" }}>
         <aside className="panel-card">
           <h3>Customer Portal</h3>
-          {portalContext?.salonName && <p className="muted">Connected to {portalContext.salonName}</p>}
+          {portalContext?.cafeName && <p className="muted">Connected to {portalContext.cafeName}</p>}
           <div className="module-tabs" style={{ display: "grid", gap: 8 }}>
             {Object.entries(routeMap).map(([href, item]) => <Link key={href} className={`module-tab ${location.pathname === href ? "active" : ""}`} to={href}>{item.title}</Link>)}
           </div>
@@ -182,8 +182,8 @@ export default function CustomerPortalPage() {
             <>
               {portalContext && (
                 <div className="summary-box" style={{ marginBottom: 16 }}>
-                  <strong>{portalContext.salonName || "Connected Cafe"}</strong>
-                  <div className="item-meta">Cafe slug: {portalContext.salonSlug || storefrontSlug || "Not available"}</div>
+                  <strong>{portalContext.cafeName || "Connected Cafe"}</strong>
+                  <div className="item-meta">Cafe slug: {portalContext.cafeSlug || storefrontSlug || "Not available"}</div>
                   <div className="item-meta">Storefront slug: {storefrontSlug || "Not available"}</div>
                 </div>
               )}
@@ -211,7 +211,7 @@ export default function CustomerPortalPage() {
                   <div key={item.id} className="list-item">
                     <strong>{item.service?.name || "Service"}</strong>
                     <div className="item-meta">
-                      {(item.assignedStaff || []).map((staffRow) => staffRow.userSalon?.user?.name).filter(Boolean).join(", ") || "Unassigned"}
+                      {(item.assignedStaff || []).map((staffRow) => staffRow.userCafe?.user?.name).filter(Boolean).join(", ") || "Unassigned"}
                     </div>
                   </div>
                 ))}

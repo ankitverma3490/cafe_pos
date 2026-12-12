@@ -32,14 +32,14 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
   
   const [form, setForm] = useState({
     items: appointment.items?.map(s => {
-      const staffUserSalonId = s.assignedStaff?.[0]?.userSalonId || null;
-      const staffName = s.assignedStaff?.[0]?.userSalon?.user?.name || null;
+      const staffUserCafeId = s.assignedStaff?.[0]?.userCafeId || null;
+      const staffName = s.assignedStaff?.[0]?.userCafe?.user?.name || null;
       return {
         ...s,
         id: undefined, // ensure we create new items for the invoice or let backend handle
         itemType: s.productId ? "PRODUCT" : "SERVICE",
         name: s.service?.name || s.product?.name || "Item",
-        staffUserSalonId,
+        staffUserCafeId,
         staffName,
         qty: 1,
         unitPrice: Number(s.service?.price || s.product?.sellingPrice || 0),
@@ -155,7 +155,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
       try {
         const [ctxRes, catRes, prodCatRes, pkgRes, memRes, gcRes] = await Promise.all([
           api.get(`/owner/pos/context?branchId=${appointment.branchId || ""}`),
-          api.get("/owner/service-categories"),
+          api.get("/owner/menu-categories"),
           api.get("/owner/inventory/categories"),
           api.get("/owner/packages"),
           api.get("/owner/memberships"),
@@ -249,7 +249,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
           service: type === 'service' ? item : undefined,
           product: type === 'product' ? item : undefined,
           name: item.name,
-          staffUserSalonId: "",
+          staffUserCafeId: "",
           staffName: "",
           qty: 1,
           unitPrice: Number(item.price || item.sellingPrice || 0),
@@ -274,7 +274,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
     const staff = posContext.staffUsers.find(s => s.id === staffId);
     setForm(prev => {
       const newItems = [...prev.items];
-      newItems[index].staffUserSalonId = staffId;
+      newItems[index].staffUserCafeId = staffId;
       newItems[index].staffName = staff?.user?.name || "";
       return { ...prev, items: newItems };
     });
@@ -321,7 +321,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
           itemType: "MEMBERSHIP",
           membershipPlanId: selectedMembership.id,
           name: selectedMembership.name,
-          staffUserSalonId: membershipDraft.staffId || "",
+          staffUserCafeId: membershipDraft.staffId || "",
           staffName: staff?.user?.name || "",
           qty: 1,
           unitPrice: Number(membershipDraft.price || 0),
@@ -374,7 +374,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
           itemType: "PACKAGE",
           packageId: selectedPackage ? selectedPackage.id : "CUSTOM",
             name: selectedPackage ? selectedPackage.name : "Custom Package",
-            staffUserSalonId: packageDraft.staffId || "",
+            staffUserCafeId: packageDraft.staffId || "",
             staffName: staff?.user?.name || "",
             qty: 1,
             unitPrice: Number(packageDraft.price || 0),
@@ -416,7 +416,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
           itemType: "GIFT_CARD",
           giftCardId: gcModalGc.id,
           name: gcModalGc.name,
-          staffUserSalonId: gcDraft.staffId || "",
+          staffUserCafeId: gcDraft.staffId || "",
           staffName: staff?.user?.name || "",
           qty: 1,
           unitPrice: Number(gcDraft.price || 0),
@@ -468,7 +468,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
     setStatus({ error: "", success: "" });
 
     // Direct Validation: Check if services have assigned staff
-    const unassignedService = form.items.find(item => item.itemType === "SERVICE" && !item.staffUserSalonId);
+    const unassignedService = form.items.find(item => item.itemType === "SERVICE" && !item.staffUserCafeId);
     if (unassignedService) {
       setStatus({ error: `Please assign a staff member to "${unassignedService.name}".`, success: "" });
       return;
@@ -516,7 +516,7 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
           packageId: item.itemType === 'PACKAGE' ? (item.packageId || null) : null,
           membershipPlanId: item.itemType === 'MEMBERSHIP' ? (item.membershipPlanId || null) : null,
           serviceName: item.name,
-          staffUserSalonId: item.staffUserSalonId || null,
+          staffUserCafeId: item.staffUserCafeId || null,
           staffName: item.staffName || null,
           qty: Number(item.qty || 1),
           unitPrice: Number(item.unitPrice || 0),
@@ -553,18 +553,18 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
     }
   };
 
-  const salonName = auth?.membership?.salon?.name || auth?.membership?.salonName || "Salon";
-  const salonPhone = auth?.membership?.salon?.phone || "";
-  const salonAddress = auth?.membership?.salon?.address || appointment?.branch?.address || appointment?.branch?.name || "Main branch";
+  const cafeName = auth?.membership?.cafe?.name || auth?.membership?.cafeName || "Salon";
+  const cafePhone = auth?.membership?.cafe?.phone || "";
+  const cafeAddress = auth?.membership?.cafe?.address || appointment?.branch?.address || appointment?.branch?.name || "Main branch";
 
   if (billInvoice) {
     return (
       <div className="premium-modal-overlay" style={{ zIndex: 9999, background: "rgba(0,0,0,0.6)", position: "fixed", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <PosReceipt 
           invoice={billInvoice} 
-          salonName={salonName}
-          salonAddress={salonAddress}
-          salonPhone={salonPhone}
+          cafeName={cafeName}
+          cafeAddress={cafeAddress}
+          cafePhone={cafePhone}
           onClose={handleCloseBill} 
           onPrint={() => window.print()}
           onDownload={() => downloadFromApi(`/owner/invoices/${billInvoice.id}/pdf`, { fallbackFilename: `invoice-${billInvoice.invoiceNumber || billInvoice.id}.pdf` })}
@@ -719,9 +719,9 @@ export default function AppointmentCheckoutModal({ appointment, onClose, onCompl
                               <span style={{ color: "#94a3b8" }}>N/A</span>
                             ) : (
                               <CustomDropdown 
-                                value={item.staffUserSalonId || ""} 
+                                value={item.staffUserCafeId || ""} 
                                 onChange={(e) => updateItemStaff(index, e.target.value)}
-                                style={{ width: "100%", padding: "4px", borderRadius: "4px", border: item.staffUserSalonId ? "1px solid #cbd5e1" : "1px solid #ef4444", fontSize: "0.7rem", outline: "none", background: item.staffUserSalonId ? "white" : "#fef2f2" }}
+                                style={{ width: "100%", padding: "4px", borderRadius: "4px", border: item.staffUserCafeId ? "1px solid #cbd5e1" : "1px solid #ef4444", fontSize: "0.7rem", outline: "none", background: item.staffUserCafeId ? "white" : "#fef2f2" }}
                               >
                                 <option value="" disabled>Unassigned</option>
                                 {posContext.staffUsers.map(staff => (

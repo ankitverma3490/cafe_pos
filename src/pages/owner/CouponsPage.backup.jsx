@@ -651,7 +651,7 @@ export default function CouponsPage() {
               );
             })}
           </div>
-          {!filteredGiftCards.length && <EmptyState title="No gift cards found" message={gcSearch ? "No gift cards match your search." : "Create a gift card to issue vouchers for salon credit."} />}
+          {!filteredGiftCards.length && <EmptyState title="No gift cards found" message={gcSearch ? "No gift cards match your search." : "Create a gift card to issue vouchers for cafe credit."} />}
         </div>
       )}
 

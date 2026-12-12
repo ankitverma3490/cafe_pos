@@ -36,7 +36,7 @@ const makeEmptyForm = () => ({
   name: "",
   email: "",
   password: "",
-  salonRole: "STAFF",
+  cafeRole: "STAFF",
   roleTitle: "",
   phone: "",
   avatarUrl: "",
@@ -68,7 +68,7 @@ const moduleCatalog = MODULE_GROUPS.flatMap((group) => group.modules);
 export default function UsersPage() {
   const { auth } = useAuth();
   const { selectedBranchId, branches } = useBranch();
-  const isManager = auth?.membership?.salonRole === "MANAGER";
+  const isManager = auth?.membership?.cafeRole === "MANAGER";
   const managerBranchId = auth?.membership?.branchId;
   const [rows, setRows] = useState([]);
   const [services, setServices] = useState([]);
@@ -210,7 +210,7 @@ export default function UsersPage() {
     try {
       const [usersResponse, servicesResponse, rolesResponse, designationsResponse, shiftsResponse] = await Promise.all([
         api.get("/owner/users", { params: branchId ? { branchId } : {} }),
-        api.get("/owner/services", { params: branchId ? { branchId } : {} }),
+        api.get("/owner/menu-items", { params: branchId ? { branchId } : {} }),
         api.get("/owner/custom-roles"),
         api.get("/owner/designations"),
         api.get("/owner/shifts", { params: branchId ? { branchId } : {} })
@@ -243,7 +243,7 @@ export default function UsersPage() {
 
   const filteredRows = useMemo(() => {
     const base = isManager && managerBranchId
-      ? rows.filter((row) => row.branchId === managerBranchId || row.salonRole === "SALON_OWNER")
+      ? rows.filter((row) => row.branchId === managerBranchId || row.cafeRole === "CAFE_OWNER")
       : rows;
     if (!deferredQuery) return base;
     return base.filter((row) => {
@@ -254,7 +254,7 @@ export default function UsersPage() {
         row.roleTitle,
         row.customRole?.name,
         row.branch?.name,
-        row.salonRole
+        row.cafeRole
       ].filter(Boolean).join(" ").toLowerCase();
       return haystack.includes(deferredQuery);
     });
@@ -303,7 +303,7 @@ export default function UsersPage() {
     const preset = clonePermissions(ROLE_PRESETS[roleCode] || DEFAULT_PERMISSIONS);
     setForm((current) => ({
       ...current,
-      salonRole: roleCode,
+      cafeRole: roleCode,
       customRoleId: "",
       permissions: preset
     }));
@@ -342,7 +342,7 @@ export default function UsersPage() {
       name: row.user?.name || "",
       email: row.user?.email || "",
       password: "",
-      salonRole: row.salonRole,
+      cafeRole: row.cafeRole,
       roleTitle: row.roleTitle || "",
       phone: row.phone || "",
       avatarUrl: row.avatarUrl || "",
@@ -413,7 +413,7 @@ export default function UsersPage() {
     setForm((current) => ({
       ...current,
       customRoleId: roleId,
-      salonRole: roleId ? "STAFF" : current.salonRole,
+      cafeRole: roleId ? "STAFF" : current.cafeRole,
       roleTitle: role?.name || current.roleTitle,
       permissions: clonePermissions(role?.permissions || DEFAULT_PERMISSIONS)
     }));
@@ -449,7 +449,7 @@ export default function UsersPage() {
         if (form.ifscCode && !/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(form.ifscCode)) return setStatus((current) => ({ ...current, error: "Invalid IFSC code format (e.g. HDFC0001234)" }));
       }
       const payload = {
-        salonRole: form.salonRole,
+        cafeRole: form.cafeRole,
         roleTitle: form.roleTitle || undefined,
         phone: form.phone ? form.phone : undefined,
         avatarUrl: form.avatarUrl || undefined,
@@ -669,7 +669,7 @@ export default function UsersPage() {
                     <span className={`staff-status-dot ${row.user?.isActive ? "live" : "muted"}`} style={{ width: 8, height: 8, borderRadius: '50%', background: row.user?.isActive ? '#10b981' : '#94a3b8' }} />
                   </div>
                   <div style={{ fontSize: 13, color: '#64748b', marginBottom: 4 }}>
-                    {row.roleTitle || row.customRole?.name || resolveRoleLabel(row.salonRole)}
+                    {row.roleTitle || row.customRole?.name || resolveRoleLabel(row.cafeRole)}
                   </div>
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>
                     {row.branch?.name || "All branches"} • {moduleCount} enabled modules • {row.attendanceEnabled ? "Attendance Ready" : "Attendance Off"}
@@ -740,7 +740,7 @@ export default function UsersPage() {
                        <div style={{ background: '#f0fdf4', padding: 6, borderRadius: 8, color: '#16a34a' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
                        <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#64748b', fontWeight: 700, letterSpacing: '0.05em' }}>Current Role</div>
                      </div>
-                     <div style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>{selectedRow.roleTitle || selectedRow.customRole?.name || resolveRoleLabel(selectedRow.salonRole)}</div>
+                     <div style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>{selectedRow.roleTitle || selectedRow.customRole?.name || resolveRoleLabel(selectedRow.cafeRole)}</div>
                      <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>{selectedRow.phone || "No phone added"}</div>
                    </div>
                    <div style={{ background: 'white', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
@@ -838,8 +838,8 @@ export default function UsersPage() {
                       <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                         <div className="hub-form-group">
                           <label>System role (fallback) <span style={{ color: '#94a3b8', fontWeight: 400, fontSize: 11 }}>— changes preset permissions</span></label>
-                          <CustomDropdown className="hub-input" value={form.salonRole} onChange={(event) => applyRolePreset(event.target.value)}>
-                            {ROLE_OPTIONS.filter((role) => (!isManager || (role.value !== "SALON_OWNER" && role.value !== "MANAGER")) || role.value === form.salonRole).map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
+                          <CustomDropdown className="hub-input" value={form.cafeRole} onChange={(event) => applyRolePreset(event.target.value)}>
+                            {ROLE_OPTIONS.filter((role) => (!isManager || (role.value !== "CAFE_OWNER" && role.value !== "MANAGER")) || role.value === form.cafeRole).map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                           </CustomDropdown>
                         </div>
                         <div className="hub-form-group">

@@ -210,8 +210,8 @@ export default function MembershipsPage() {
       const [membershipResponse, packageResponse, serviceResponse, serviceCategoryResponse, productResponse, customerResponse] = await Promise.allSettled([
         api.get("/owner/memberships", { params: { branchId: selectedBranchId || undefined } }),
         api.get("/owner/packages", { params: { branchId: selectedBranchId || undefined } }),
-        api.get("/owner/services", { params: { branchId: selectedBranchId || undefined } }),
-        api.get("/owner/service-categories", { params: { branchId: selectedBranchId || undefined } }),
+        api.get("/owner/menu-items", { params: { branchId: selectedBranchId || undefined } }),
+        api.get("/owner/menu-categories", { params: { branchId: selectedBranchId || undefined } }),
         api.get("/owner/inventory/products", { params: { branchId: selectedBranchId || undefined } }),
         api.get("/owner/customers", { params: { branchId: selectedBranchId || undefined } })
       ]);
@@ -230,8 +230,8 @@ export default function MembershipsPage() {
         const [membershipResponse, packageResponse, serviceResponse, serviceCategoryResponse, productResponse, customerResponse] = await Promise.allSettled([
           api.get("/owner/memberships", { params: { branchId: selectedBranchId || undefined } }),
           api.get("/owner/packages", { params: { branchId: selectedBranchId || undefined } }),
-          api.get("/owner/services", { params: { branchId: selectedBranchId || undefined } }),
-          api.get("/owner/service-categories", { params: { branchId: selectedBranchId || undefined } }),
+          api.get("/owner/menu-items", { params: { branchId: selectedBranchId || undefined } }),
+          api.get("/owner/menu-categories", { params: { branchId: selectedBranchId || undefined } }),
           api.get("/owner/inventory/products", { params: { branchId: selectedBranchId || undefined } }),
           api.get("/owner/customers", { params: { branchId: selectedBranchId || undefined } })
         ]);

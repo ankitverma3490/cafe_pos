@@ -71,8 +71,8 @@ export default function ServiceHubPage() {
     try {
       const branchParams = selectedBranchId ? { branchId: selectedBranchId } : {};
       const [catRes, srvRes, branchRes, prodRes] = await Promise.allSettled([
-        api.get('/owner/service-categories', { params: branchParams }),
-        api.get('/owner/services', { params: branchParams }),
+        api.get('/owner/menu-categories', { params: branchParams }),
+        api.get('/owner/menu-items', { params: branchParams }),
         api.get('/owner/branches'),
         api.get('/owner/products', { params: branchParams })
       ]);
@@ -208,7 +208,7 @@ export default function ServiceHubPage() {
     event.preventDefault();
     setStatus({ error: '', success: '' });
     try {
-      await api.post('/owner/service-categories', { name: catForm.name.trim() });
+      await api.post('/owner/menu-categories', { name: catForm.name.trim() });
       setStatus({ error: '', success: 'Category created successfully!' });
       setIsCategoryModalOpen(false);
       setCatForm({ name: '' });
@@ -247,10 +247,10 @@ export default function ServiceHubPage() {
     };
     try {
       if (editingId) {
-        await api.patch(`/owner/services/${editingId}`, payload);
+        await api.patch(`/owner/menu-items/${editingId}`, payload);
         setStatus({ error: '', success: 'Service updated successfully!' });
       } else {
-        await api.post("/owner/services", payload);
+        await api.post("/owner/menu-items", payload);
         setStatus({ error: '', success: 'Service created successfully!' });
       }
       setIsServiceModalOpen(false);
@@ -263,7 +263,7 @@ export default function ServiceHubPage() {
 
   const archiveService = async (serviceId) => {
     try {
-      await api.patch(`/owner/services/${serviceId}/archive`);
+      await api.patch(`/owner/menu-items/${serviceId}/archive`);
       if (editingId === serviceId) {
         resetServiceForm();
       }

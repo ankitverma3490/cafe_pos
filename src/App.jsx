@@ -120,12 +120,12 @@ const Protected = () => {
   if (!auth) return <Navigate to="/login" replace />;
   const perms = auth.membership?.permissions || {};
   const flags = auth.membership?.featureFlags || {};
-  const salonRole = auth.membership?.salonRole || "";
+  const cafeRole = auth.membership?.cafeRole || "";
   const can = (key, action = "view") => Array.isArray(perms[key]) && perms[key].includes(action);
   const enabled = (key) => flags[key] !== false;
-  const isOwner = salonRole === "SALON_OWNER";
-  const isManager = salonRole === "MANAGER";
-  const shouldShowMyWorkspace = salonRole && !isOwner && !isManager;
+  const isOwner = cafeRole === "CAFE_OWNER";
+  const isManager = cafeRole === "MANAGER";
+  const shouldShowMyWorkspace = cafeRole && !isOwner && !isManager;
   const myWorkspaceItems = [
     can("myDashboard") && { label: "My Dashboard", to: "/admin/my-dashboard" },
     can("myAttendance") && { label: "My Attendance", to: "/admin/my-attendance" },
@@ -195,7 +195,7 @@ const Protected = () => {
       items: [
         can("settings", "edit") && { label: "Website Editor", to: "/admin/website-editor" },
         can("customerPortalSettings", "view") && { label: "Portal Settings", to: "/admin/customer-portal-settings" },
-        { label: "View Live Site", to: `/site/${auth?.membership?.salon?.slug || "demo-salon"}` }
+        { label: "View Live Site", to: `/site/${auth?.membership?.cafe?.slug || "demo-cafe"}` }
       ].filter(Boolean)
     },
     */
@@ -285,11 +285,11 @@ const Protected = () => {
         items: myWorkspaceItems
       }]
       : []),
-    ...(isOwner || salonRole === "MANAGER" ? groups : [])
+    ...(isOwner || cafeRole === "MANAGER" ? groups : [])
   ];
 
   return (
-    <div className={`app-shell ${!sidebarExpanded ? "sidebar-collapsed" : ""} ${!isOwner && salonRole !== "MANAGER" ? "staff-workspace" : ""}`}>
+    <div className={`app-shell ${!sidebarExpanded ? "sidebar-collapsed" : ""} ${!isOwner && cafeRole !== "MANAGER" ? "staff-workspace" : ""}`}>
       <Sidebar
         groups={visibleGroups}
         auth={auth}
@@ -321,7 +321,7 @@ const OwnerRoute = ({ moduleKey, action = "view", featureKey, ownerOnly = false,
 
   if (!auth) return <Navigate to="/login" replace />;
 
-  const isOwnerOrSuperAdmin = auth.membership?.salonRole === "SALON_OWNER" || auth.user?.systemRole === "SUPER_ADMIN";
+  const isOwnerOrSuperAdmin = auth.membership?.cafeRole === "CAFE_OWNER" || auth.user?.systemRole === "SUPER_ADMIN";
   if (ownerOnly && !isOwnerOrSuperAdmin) {
     return <AccessNotice title="Access Restricted" message="This section is restricted to the Cafe Owner." />;
   }
@@ -346,7 +346,7 @@ const StaffWorkspaceRoute = ({ moduleKey, action = "view", featureKey, element }
 
   if (!auth) return <Navigate to="/login" replace />;
 
-  if (auth.membership?.salonRole === "SALON_OWNER") {
+  if (auth.membership?.cafeRole === "CAFE_OWNER") {
     return <AccessNotice title="Staff Workspace Only" message="This area is reserved for staff self-service pages, not the owner workspace." />;
   }
 
@@ -406,8 +406,8 @@ export default function App() {
               <Route path="product/:id" element={<ProductDetailPage />} />
               <Route path="cart" element={<CartPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
-              <Route path="terms" element={<LegalContentPage scope="salon" title="Terms & Conditions" contentKey="termsAndConditions" />} />
-              <Route path="privacy" element={<LegalContentPage scope="salon" title="Privacy Policy" contentKey="privacyPolicy" />} />
+              <Route path="terms" element={<LegalContentPage scope="cafe" title="Terms & Conditions" contentKey="termsAndConditions" />} />
+              <Route path="privacy" element={<LegalContentPage scope="cafe" title="Privacy Policy" contentKey="privacyPolicy" />} />
               <Route path="about" element={<HomePage />} /> {/* Placeholder */}
               <Route path="book" element={<HomePage />} /> {/* Placeholder */}
             </Route>

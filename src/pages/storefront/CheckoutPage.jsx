@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
 
 export default function CheckoutPage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
 
   return (
     <div style={{ background: '#fafafa', minHeight: '100vh', padding: '60px 20px' }}>
@@ -9,7 +9,7 @@ export default function CheckoutPage() {
         
         {/* Left Form */}
         <div>
-          <Link to={`/site/${salon.slug}/cart`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 32, display: 'inline-block' }}>&larr; Back to Cart</Link>
+          <Link to={`/site/${cafe.slug}/cart`} style={{ color: 'var(--sf-text-light)', textDecoration: 'none', marginBottom: 32, display: 'inline-block' }}>&larr; Back to Cart</Link>
           <h1 style={{ fontFamily: 'var(--sf-font-serif)', fontSize: '2.5rem', margin: '0 0 32px' }}>Checkout</h1>
           
           <div style={{ background: 'white', padding: 32, borderRadius: 'var(--sf-radius-lg)', boxShadow: 'var(--sf-shadow)' }}>

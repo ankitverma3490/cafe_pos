@@ -6,8 +6,8 @@ import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
 
 
-const emptySchedule = { userSalonId: "", branchId: "", weekday: 1, startTime: "09:00", endTime: "18:00", isOffDay: false };
-const emptyBreak = { userSalonId: "", weekday: 1, startTime: "13:00", endTime: "14:00" };
+const emptySchedule = { userCafeId: "", branchId: "", weekday: 1, startTime: "09:00", endTime: "18:00", isOffDay: false };
+const emptyBreak = { userCafeId: "", weekday: 1, startTime: "13:00", endTime: "14:00" };
 
 export default function StaffSchedulePage() {
   const { selectedBranchId, branches: contextBranches } = useBranch();
@@ -93,7 +93,7 @@ export default function StaffSchedulePage() {
               setSavingSchedule(false);
             }
           }} style={{ display: "grid", gap: 10 }}>
-            <CustomDropdown value={scheduleForm.userSalonId} onChange={(event) => setScheduleForm((current) => ({ ...current, userSalonId: event.target.value }))}>
+            <CustomDropdown value={scheduleForm.userCafeId} onChange={(event) => setScheduleForm((current) => ({ ...current, userCafeId: event.target.value }))}>
               <option value="">Select staff</option>
               {staff.map((item) => <option key={item.id} value={item.id}>{item.user?.name}</option>)}
             </CustomDropdown>
@@ -124,7 +124,7 @@ export default function StaffSchedulePage() {
               setSavingBreak(false);
             }
           }} style={{ display: "grid", gap: 10 }}>
-            <CustomDropdown value={breakForm.userSalonId} onChange={(event) => setBreakForm((current) => ({ ...current, userSalonId: event.target.value }))}>
+            <CustomDropdown value={breakForm.userCafeId} onChange={(event) => setBreakForm((current) => ({ ...current, userCafeId: event.target.value }))}>
               <option value="">Select staff</option>
               {staff.map((item) => <option key={item.id} value={item.id}>{item.user?.name}</option>)}
             </CustomDropdown>
@@ -144,7 +144,7 @@ export default function StaffSchedulePage() {
                   <strong>{item.name}</strong>
                   <span className={`badge ${item.available ? "" : "badge-cancelled"}`}>{item.available ? "Available" : "Blocked"}</span>
                 </div>
-                <div className="item-meta">{item.reason || item.salonRole}</div>
+                <div className="item-meta">{item.reason || item.cafeRole}</div>
               </div>
             ))}
             {!availability.length && <EmptyState title="No availability records yet" message="Availability snapshots will show here once staff schedule data is available." />}
@@ -158,10 +158,10 @@ export default function StaffSchedulePage() {
           {schedules.map((row) => (
             <div key={row.id} className="list-item">
               <div className="item-head">
-                <strong>{row.userSalon?.user?.name}</strong>
+                <strong>{row.userCafe?.user?.name}</strong>
                 <span className="badge">Day {row.weekday}</span>
               </div>
-              <div className="item-meta">{row.branchId ? row.userSalon?.branch?.name : "All branches"} | {row.isOffDay ? "Off day" : `${row.startTime} - ${row.endTime}`}</div>
+              <div className="item-meta">{row.branchId ? row.userCafe?.branch?.name : "All branches"} | {row.isOffDay ? "Off day" : `${row.startTime} - ${row.endTime}`}</div>
             </div>
           ))}
           {!schedules.length && <EmptyState title="No saved schedule rows yet" message="Weekly staff schedule entries will appear here once you create them." />}

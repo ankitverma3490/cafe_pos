@@ -51,9 +51,9 @@ const FakeBarcode = ({ width = "75%" }) => {
   );
 };
 
-export default function PosReceipt({ invoice, salonName, salonAddress, salonPhone, currencyCode = "INR", onClose, onPrint, onDownload, inline = false }) {
+export default function PosReceipt({ invoice, cafeName, cafeAddress, cafePhone, currencyCode = "INR", onClose, onPrint, onDownload, inline = false }) {
   const { auth } = useAuth();
-  const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
+  const cafeId = auth?.cafeId || auth?.membership?.cafeId || auth?.membership?.cafe?.id || "global";
   const [liveSettingsName, setLiveSettingsName] = useState(null);
   const [format, setFormat] = useState(() => localStorage.getItem("receiptFormat") || "a4");
 
@@ -62,8 +62,8 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
     const fetchSettings = async () => {
       try {
         const response = await api.get("/owner/settings");
-        if (active && response.data?.advancedSettings?.genericSettings?.salonName) {
-          setLiveSettingsName(response.data.advancedSettings.genericSettings.salonName);
+        if (active && response.data?.advancedSettings?.genericSettings?.cafeName) {
+          setLiveSettingsName(response.data.advancedSettings.genericSettings.cafeName);
         }
       } catch (err) { /* ignore */ }
     };
@@ -133,15 +133,15 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
     localStorage.setItem("receiptFormat", newFormat);
   };
 
-  const cachedSettings = readSalonSettingsCache(salonId);
-  const customSalonName = cachedSettings?.advancedSettings?.genericSettings?.salonName;
+  const cachedSettings = readSalonSettingsCache(cafeId);
+  const customCafeName = cachedSettings?.advancedSettings?.genericSettings?.cafeName;
 
   const safeInv = invoice || {};
   const items = safeInv.items || [];
   const customer = safeInv.customer || {};
-  const displaySalonName = liveSettingsName || customSalonName || salonName || auth?.membership?.salon?.name || auth?.membership?.salonName || safeInv?.salon?.name || safeInv?.branch?.name || "My Cafe";
-  const displayAddress = salonAddress || "";
-  const displayPhone = salonPhone || "";
+  const displayCafeName = liveSettingsName || customCafeName || cafeName || auth?.membership?.cafe?.name || auth?.membership?.cafeName || safeInv?.cafe?.name || safeInv?.branch?.name || "My Cafe";
+  const displayAddress = cafeAddress || "";
+  const displayPhone = cafePhone || "";
   const invDate = safeInv.createdAt ? new Date(safeInv.createdAt) : new Date();
   const dateStr = invDate.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-");
   const timeStr = invDate.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
@@ -186,7 +186,7 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
         <div id="receipt-print-area" style={{ padding: isThermal ? "8px 10px" : "0 18px 20px", boxSizing: "border-box", width: "100%", overflowX: "hidden" }}>
           {/* Header */}
           <div style={{ textAlign: "center", padding: isThermal ? "8px 0 2px" : "18px 0 4px" }}>
-            <div style={{ fontSize: isThermal ? 14 : "clamp(18px, 4vw, 24px)", fontWeight: 900, letterSpacing: isThermal ? 1 : 2, color: "#0f172a", margin: 0, lineHeight: 1.2, fontFamily: "'Poppins', system-ui, sans-serif", wordBreak: "break-word" }}>{displaySalonName.toUpperCase()}</div>
+            <div style={{ fontSize: isThermal ? 14 : "clamp(18px, 4vw, 24px)", fontWeight: 900, letterSpacing: isThermal ? 1 : 2, color: "#0f172a", margin: 0, lineHeight: 1.2, fontFamily: "'Poppins', system-ui, sans-serif", wordBreak: "break-word" }}>{displayCafeName.toUpperCase()}</div>
             {!isThermal && <div style={{ fontSize: 9, letterSpacing: 2, color: "#94a3b8", marginTop: 4, textTransform: "uppercase", fontWeight: 600 }}>Cafe • Kitchen • POS</div>}
             {displayAddress && <div style={{ fontSize: isThermal ? 9 : 11, color: "#64748b", textAlign: "center", marginTop: 6, lineHeight: 1.6, wordBreak: "break-word" }}>{displayAddress}{displayPhone && <><br />{displayPhone}</>}</div>}
           </div>

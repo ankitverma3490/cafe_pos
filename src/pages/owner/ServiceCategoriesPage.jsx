@@ -86,7 +86,7 @@ export default function ServiceCategoriesPage() {
     setLoading(true);
     try {
       const [categoriesRes, branchesRes, productsRes] = await Promise.all([
-        api.get("/owner/service-categories", { params: { branchId: selectedBranchId || undefined } }),
+        api.get("/owner/menu-categories", { params: { branchId: selectedBranchId || undefined } }),
         api.get("/owner/branches"),
         api.get("/owner/inventory/products")
       ]);
@@ -214,10 +214,10 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       if (editingCatId) {
-        await api.patch(`/owner/service-categories/${editingCatId}`, { name: catInput.trim() });
+        await api.patch(`/owner/menu-categories/${editingCatId}`, { name: catInput.trim() });
         setSuccess("Category updated.");
       } else {
-        await api.post("/owner/service-categories", { name: catInput.trim(), branchId: selectedBranchId || null });
+        await api.post("/owner/menu-categories", { name: catInput.trim(), branchId: selectedBranchId || null });
         setSuccess("Category added.");
       }
       setCatInput("");
@@ -231,7 +231,7 @@ export default function ServiceCategoriesPage() {
   const archiveCategory = async (id) => {
     setStatus({ error: "", success: "" });
     try {
-      await api.patch(`/owner/service-categories/${id}/archive`);
+      await api.patch(`/owner/menu-categories/${id}/archive`);
       if (selectedCatId === id) {
         setSelectedCatId("");
         setSelectedSubId("");
@@ -259,10 +259,10 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       if (editingSubId) {
-        await api.patch(`/owner/service-categories/${editingSubId}`, { name: subInput.trim() });
+        await api.patch(`/owner/menu-categories/${editingSubId}`, { name: subInput.trim() });
         setSuccess("Subcategory updated.");
       } else {
-        await api.post("/owner/service-categories", { name: subInput.trim(), parentId: selectedCategory.id, branchId: selectedBranchId || null });
+        await api.post("/owner/menu-categories", { name: subInput.trim(), parentId: selectedCategory.id, branchId: selectedBranchId || null });
         setSuccess("Subcategory added.");
       }
       setSubInput("");
@@ -276,7 +276,7 @@ export default function ServiceCategoriesPage() {
   const archiveSubcategory = async (id) => {
     setStatus({ error: "", success: "" });
     try {
-      await api.patch(`/owner/service-categories/${id}/archive`);
+      await api.patch(`/owner/menu-categories/${id}/archive`);
       if (selectedSubId === id) {
         setSelectedSubId("");
       }
@@ -320,10 +320,10 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       if (editingServiceId) {
-        await api.patch(`/owner/services/${editingServiceId}`, payload);
+        await api.patch(`/owner/menu-items/${editingServiceId}`, payload);
         setSuccess("Service updated.");
       } else {
-        await api.post("/owner/services", payload);
+        await api.post("/owner/menu-items", payload);
         setSuccess("Service created.");
       }
       setServiceModalOpen(false);
@@ -337,7 +337,7 @@ export default function ServiceCategoriesPage() {
   const archiveService = async (serviceId) => {
     setStatus({ error: "", success: "" });
     try {
-      await api.patch(`/owner/services/${serviceId}/archive`);
+      await api.patch(`/owner/menu-items/${serviceId}/archive`);
       setSuccess("Service archived.");
       if (editingServiceId === serviceId) {
         setServiceModalOpen(false);
@@ -353,7 +353,7 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       setLoading(true);
-      await downloadFromApi("/owner/service-categories/export", { fallbackFilename: `services_export_${new Date().toISOString().slice(0,10)}.csv` });
+      await downloadFromApi("/owner/menu-categories/export", { fallbackFilename: `services_export_${new Date().toISOString().slice(0,10)}.csv` });
       setSuccess("Export downloaded successfully.");
     } catch (err) {
       setError(formatApiError(err, "Could not export services"));
@@ -431,7 +431,7 @@ export default function ServiceCategoriesPage() {
 
   const handleDownloadTestExcel = async () => {
     try {
-      await downloadFromApi('/owner/service-categories/test-template', {
+      await downloadFromApi('/owner/menu-categories/test-template', {
         fallbackFilename: 'Services_Test_Data.xlsx'
       });
     } catch {
@@ -457,7 +457,7 @@ export default function ServiceCategoriesPage() {
       setStatus({ error: "", success: "" });
       setLoading(true);
       try {
-        const response = await api.post("/owner/service-categories/import", formData, {
+        const response = await api.post("/owner/menu-categories/import", formData, {
           headers: {
             "Content-Type": "multipart/form-data"
           }

@@ -57,13 +57,13 @@ export default function CustomerPortalSettingsPage() {
     }
   };
 
-  const slug = preview?.settings?.customSlug || preview?.salon?.slug || "";
+  const slug = preview?.settings?.customSlug || preview?.cafe?.slug || "";
   const appBaseUrl = typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:5173";
   const links = useMemo(() => ({
     login: `${appBaseUrl}/customer/login`,
     register: `${appBaseUrl}/customer/register`,
     profile: `${appBaseUrl}/customer/profile`,
-    publicBooking: slug ? `${appBaseUrl}/salon/${slug}/book` : ""
+    publicBooking: slug ? `${appBaseUrl}/cafe/${slug}/book` : ""
   }), [appBaseUrl, slug]);
 
   const featureFlags = auth?.membership?.featureFlags || {};
@@ -150,9 +150,9 @@ export default function CustomerPortalSettingsPage() {
           </div>
           <div className="summary-box" style={{ marginTop: 16 }}>
             <strong>Cafe Context</strong>
-            {preview || auth?.membership?.salonName ? (
+            {preview || auth?.membership?.cafeName ? (
               <>
-                <p style={{ marginTop: 10 }}>{preview?.salon?.name || auth?.membership?.salonName || "Cafe"}</p>
+                <p style={{ marginTop: 10 }}>{preview?.cafe?.name || auth?.membership?.cafeName || "Cafe"}</p>
                 <p className="item-meta">Catalog slug: {slug || "Not available yet"}</p>
               </>
             ) : (

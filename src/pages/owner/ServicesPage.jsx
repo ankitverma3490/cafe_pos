@@ -46,8 +46,8 @@ export default function ServicesPage() {
 
   const load = async (branchId = selectedBranchId) => {
     const [servicesResponse, catsResponse] = await Promise.all([
-      api.get("/owner/services", { params: branchId ? { branchId } : {} }),
-      api.get("/owner/service-categories", { params: branchId ? { branchId } : {} })
+      api.get("/owner/menu-items", { params: branchId ? { branchId } : {} }),
+      api.get("/owner/menu-categories", { params: branchId ? { branchId } : {} })
     ]);
     setRows(servicesResponse.data);
     setCategories(catsResponse.data);
@@ -83,10 +83,10 @@ export default function ServicesPage() {
     };
     try {
       if (editingId) {
-        await api.patch(`/owner/services/${editingId}`, payload);
+        await api.patch(`/owner/menu-items/${editingId}`, payload);
         setStatus({ error: "", success: "Service updated." });
       } else {
-        await api.post("/owner/services", payload);
+        await api.post("/owner/menu-items", payload);
         setStatus({ error: "", success: "Service added." });
       }
       resetForm();
@@ -97,7 +97,7 @@ export default function ServicesPage() {
   };
 
   const archiveService = async (serviceId) => {
-    await api.patch(`/owner/services/${serviceId}/archive`);
+    await api.patch(`/owner/menu-items/${serviceId}/archive`);
     if (editingId === serviceId) resetForm();
     await load(selectedBranchId);
   };

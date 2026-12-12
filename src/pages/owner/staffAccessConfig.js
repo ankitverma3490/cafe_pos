@@ -1,5 +1,5 @@
 export const ROLE_OPTIONS = [
-  { value: "SALON_OWNER", label: "Cafe Owner", hint: "Full business control" },
+  { value: "CAFE_OWNER", label: "Cafe Owner", hint: "Full business control" },
   { value: "MANAGER", label: "Manager", hint: "Runs daily operations" },
   { value: "RECEPTIONIST", label: "Cashier / Front Desk", hint: "POS and billing desk" },
   { value: "STAFF", label: "Cafe Staff / Barista", hint: "Order preparation and counter" },
@@ -85,7 +85,7 @@ const makePermissions = (grants) =>
   }, {});
 
 export const ROLE_PRESETS = {
-  SALON_OWNER: makePermissions(
+  CAFE_OWNER: makePermissions(
     Object.fromEntries(moduleKeys.map((key) => [key, [...PERMISSION_ACTIONS]]))
   ),
   MANAGER: makePermissions({
