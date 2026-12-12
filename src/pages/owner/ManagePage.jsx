@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { Layers3, Scissors, Users, CalendarDays, Boxes, BadgeCheck, Sparkles, CreditCard, NotebookPen, Globe, Megaphone, ReceiptText, Smartphone, Store, MessagesSquare } from "lucide-react";
+import { Layers3, UtensilsCrossed, Users, CalendarDays, Boxes, BadgeCheck, Sparkles, CreditCard, NotebookPen, Globe, Megaphone, ReceiptText, Smartphone, Store, MessagesSquare } from "lucide-react";
 import ModuleTabs from "../../components/ModuleTabs";
 
 const manageCards = [
-  { title: "Branches", description: "Locations, outlets, and salon identity.", to: "/admin/branches", icon: Layers3 },
-  { title: "Services", description: "Service catalog and categories.", to: "/admin/services", icon: Scissors },
-  { title: "Staff & Roles", description: "Users, experts, and access rules.", to: "/admin/users", icon: Users },
+  { title: "Branches", description: "Locations, outlets, and cafe identity.", to: "/admin/branches", icon: Layers3 },
+  { title: "Menu Items", description: "Menu catalog and categories.", to: "/admin/services", icon: UtensilsCrossed },
+  { title: "Staff & Roles", description: "Users, baristas, and access rules.", to: "/admin/users", icon: Users },
   { title: "Staff Schedule", description: "Availability, shifts, and roster.", to: "/admin/staff-schedule", icon: CalendarDays },
   { title: "Inventory", description: "Products, stock, and movements.", to: "/admin/inventory", icon: Boxes },
   { title: "Memberships / Packages", description: "Plans, packages, and lifecycle.", to: "/admin/memberships", icon: BadgeCheck },
@@ -25,7 +25,7 @@ export default function ManagePage() {
     <div className="page-shell">
       <ModuleTabs
         title="Manage Workspace"
-        description="A clean hub for the core operational modules used to run the salon day-to-day."
+        description="A clean hub for the core operational modules used to run the cafe day-to-day."
         tabs={[{ label: "Manage", to: "/admin/manage", hint: "Hub" }]}
       />
 

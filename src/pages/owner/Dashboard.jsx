@@ -4,7 +4,7 @@ import { api } from "../../api/client";
 import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
 import { useBranch } from '../../context/BranchContext';
-import { TrendingUp, Users, ShoppingBag, CreditCard, Scissors, Receipt, Calendar, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus } from "lucide-react";
+import { TrendingUp, Users, ShoppingBag, CreditCard, UtensilsCrossed, Receipt, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus, Monitor } from "lucide-react";
 import "./Dashboard.css";
 
 function PaginatedList({ items = [], renderItem, emptyState, title, badge, icon: Icon }) {
@@ -89,7 +89,7 @@ export default function OwnerDashboard() {
     { label: "Monthly Sales", value: formatMoney(data.monthlySales), icon: Wallet, color: "#3b82f6", bg: "#eff6ff" },
     { label: "Customers", value: data.customers, icon: Users, color: "#8b5cf6", bg: "#f5f3ff" },
     { label: "Staff Users", value: data.users, icon: Activity, color: "#f59e0b", bg: "#fffbeb" },
-    { label: "Services", value: data.services, icon: Scissors, color: "#ec4899", bg: "#fdf2f8" },
+    { label: "Menu Items", value: data.services, icon: UtensilsCrossed, color: "#ec4899", bg: "#fdf2f8" },
     { label: "Invoices", value: data.invoices, icon: Receipt, color: "#6366f1", bg: "#eef2ff" },
   ];
 
@@ -99,7 +99,7 @@ export default function OwnerDashboard() {
       <div className="dashboard-hero" style={{ marginBottom: 32, background: "linear-gradient(135deg, #1e293b, #0f172a)", borderRadius: 24, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center", boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)", flexWrap: "wrap", gap: 20 }}>
         <div>
           <h1 style={{ marginTop: 0, fontSize: "2.5rem", letterSpacing: "-0.03em", color: "#f8fafc", marginBottom: 8 }}>Dashboard Overview</h1>
-          <p style={{ margin: 0, fontSize: "1.05rem", color: "#94a3b8", maxWidth: 500, lineHeight: 1.5 }}>Track daily salon operations, revenue snapshots, and team activity from your unified admin panel.</p>
+          <p style={{ margin: 0, fontSize: "1.05rem", color: "#94a3b8", maxWidth: 500, lineHeight: 1.5 }}>Track daily cafe operations, revenue snapshots, and team activity from your unified admin panel.</p>
         </div>
         <div style={{ background: "rgba(255,255,255,0.1)", padding: "12px 24px", borderRadius: 16, border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 10px #10b981" }}></div>
@@ -145,20 +145,20 @@ export default function OwnerDashboard() {
               </div>
             </div>
 
-            {/* Appointments */}
+            {/* Cafe POS Quick Actions */}
             <div className="dashboard-grid-2">
-              <div style={{ background: "#fff", padding: 20, borderRadius: 16, border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 16, transition: "background 0.2s", cursor: "pointer" }} onClick={() => navigate("/admin/appointments")} onMouseEnter={e => e.currentTarget.style.background="#f8fafc"} onMouseLeave={e => e.currentTarget.style.background="#fff"}>
-                <div style={{ background: "#e0e7ff", color: "#4f46e5", padding: 12, borderRadius: 12 }}><Calendar size={24} /></div>
+              <div style={{ background: "#fff", padding: 20, borderRadius: 16, border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 16, transition: "background 0.2s", cursor: "pointer" }} onClick={() => navigate("/admin/pos")} onMouseEnter={e => e.currentTarget.style.background="#f8fafc"} onMouseLeave={e => e.currentTarget.style.background="#fff"}>
+                <div style={{ background: "#e0e7ff", color: "#4f46e5", padding: 12, borderRadius: 12 }}><Monitor size={24} /></div>
                 <div>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>Today's Appts</div>
-                  <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0f172a", marginTop: 4 }}>{data.todayAppointments}</div>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>POS Billing</div>
+                  <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0f172a", marginTop: 4 }}>Open Counter</div>
                 </div>
               </div>
-              <div style={{ background: "#fff", padding: 20, borderRadius: 16, border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 16, transition: "background 0.2s", cursor: "pointer" }} onClick={() => navigate("/admin/appointments")} onMouseEnter={e => e.currentTarget.style.background="#f8fafc"} onMouseLeave={e => e.currentTarget.style.background="#fff"}>
-                <div style={{ background: "#f3e8ff", color: "#9333ea", padding: 12, borderRadius: 12 }}><Calendar size={24} /></div>
+              <div style={{ background: "#fff", padding: 20, borderRadius: 16, border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: 16, transition: "background 0.2s", cursor: "pointer" }} onClick={() => navigate("/admin/order-dashboard")} onMouseEnter={e => e.currentTarget.style.background="#f8fafc"} onMouseLeave={e => e.currentTarget.style.background="#fff"}>
+                <div style={{ background: "#f3e8ff", color: "#9333ea", padding: 12, borderRadius: 12 }}><ShoppingBag size={24} /></div>
                 <div>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>Upcoming Appts</div>
-                  <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0f172a", marginTop: 4 }}>{data.upcomingAppointments}</div>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>Live Orders</div>
+                  <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0f172a", marginTop: 4 }}>POS Dashboard</div>
                 </div>
               </div>
             </div>

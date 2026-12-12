@@ -139,7 +139,7 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
   const safeInv = invoice || {};
   const items = safeInv.items || [];
   const customer = safeInv.customer || {};
-  const displaySalonName = liveSettingsName || customSalonName || salonName || auth?.membership?.salon?.name || auth?.membership?.salonName || safeInv?.salon?.name || safeInv?.branch?.name || "My Salon";
+  const displaySalonName = liveSettingsName || customSalonName || salonName || auth?.membership?.salon?.name || auth?.membership?.salonName || safeInv?.salon?.name || safeInv?.branch?.name || "My Cafe";
   const displayAddress = salonAddress || "";
   const displayPhone = salonPhone || "";
   const invDate = safeInv.createdAt ? new Date(safeInv.createdAt) : new Date();
@@ -187,7 +187,7 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
           {/* Header */}
           <div style={{ textAlign: "center", padding: isThermal ? "8px 0 2px" : "18px 0 4px" }}>
             <div style={{ fontSize: isThermal ? 14 : "clamp(18px, 4vw, 24px)", fontWeight: 900, letterSpacing: isThermal ? 1 : 2, color: "#0f172a", margin: 0, lineHeight: 1.2, fontFamily: "'Poppins', system-ui, sans-serif", wordBreak: "break-word" }}>{displaySalonName.toUpperCase()}</div>
-            {!isThermal && <div style={{ fontSize: 9, letterSpacing: 2, color: "#94a3b8", marginTop: 4, textTransform: "uppercase", fontWeight: 600 }}>Hair - Lifestyle - Care</div>}
+            {!isThermal && <div style={{ fontSize: 9, letterSpacing: 2, color: "#94a3b8", marginTop: 4, textTransform: "uppercase", fontWeight: 600 }}>Cafe • Kitchen • POS</div>}
             {displayAddress && <div style={{ fontSize: isThermal ? 9 : 11, color: "#64748b", textAlign: "center", marginTop: 6, lineHeight: 1.6, wordBreak: "break-word" }}>{displayAddress}{displayPhone && <><br />{displayPhone}</>}</div>}
           </div>
 

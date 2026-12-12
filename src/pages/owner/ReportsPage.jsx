@@ -12,7 +12,7 @@ import PageLoader from "../../components/PageLoader";
 
 const reportSections = [
   { key: "overview", label: "Overview", to: "/admin/reports", hint: "KPIs" },
-  { key: "operations", label: "Operations", to: "/admin/reports/appointments", hint: "Service Ops" },
+  { key: "operations", label: "Operations", to: "/admin/reports/customers", hint: "Cafe Ops" },
   { key: "sales", label: "Sales", to: "/admin/reports/staff-performance", hint: "Revenue" },
   { key: "loyalty", label: "Loyalty", to: "/admin/reports/loyalty", hint: "Retention" },
   { key: "inventory", label: "Inventory", to: "/admin/reports/stock", hint: "Risk" },
@@ -332,12 +332,6 @@ export default function ReportsPage() {
 
           {(reportView === "overview" || reportView === "operations") && (
             <div className="two-col">
-              <ReportList
-                title="Appointment Flow"
-                rows={data.appointments.slice(0, 8)}
-                emptyText="No appointments in this filter yet."
-                renderMeta={(item) => `${item.branch?.name || "Branch"} | ${new Date(item.startAt).toLocaleString()} | ${item.status}`}
-              />
               <ReportList
                 title="Customer Value"
                 rows={data.customers.slice(0, 8)}

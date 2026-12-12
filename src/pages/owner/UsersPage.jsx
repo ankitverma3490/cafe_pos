@@ -891,7 +891,7 @@ export default function UsersPage() {
                       <div className="hub-form-group" style={{ marginTop: 16 }}>
                         <div className="hub-toggle-group">
                           <input type="checkbox" checked={form.showInCatalog} onChange={(event) => setForm({ ...form, showInCatalog: event.target.checked })} />
-                          <span>Show this staff member in salon catalog / expert listing</span>
+                          <span>Show this staff member in cafe staff listing</span>
                         </div>
                       </div>
                       <div style={{ marginTop: 20, padding: 16, border: '1px solid #dbeafe', borderRadius: 10, background: '#f8fbff' }}>
@@ -1265,7 +1265,7 @@ export default function UsersPage() {
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>
                   <div className="hub-toggle-group">
                     <input type="checkbox" checked={form.showInCatalog} onChange={(event) => setForm({ ...form, showInCatalog: event.target.checked })} />
-                    <span>Show this staff member in salon catalog / expert listing</span>
+                    <span>Show this staff member in cafe staff listing</span>
                   </div>
                 </div>
 

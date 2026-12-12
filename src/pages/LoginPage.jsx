@@ -54,7 +54,7 @@ export default function LoginPage() {
         </div>
         
         <h1 style={{ margin: "0 0 8px 0", fontSize: 26, fontWeight: 700, color: "#0f172a", letterSpacing: "-0.02em" }}>Welcome back</h1>
-        <p style={{ margin: "0 0 32px 0", fontSize: 14, color: "#64748b" }}>Sign in to your salon workspace</p>
+        <p style={{ margin: "0 0 32px 0", fontSize: 14, color: "#64748b" }}>Sign in to your cafe POS workspace</p>
 
         {isSubmitting ? (
           <PageLoader title="Authenticating" message="Verifying your credentials and preparing your dashboard..." />

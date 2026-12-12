@@ -138,7 +138,6 @@ export default function MyProfilePage() {
         description="Staff-scoped profile, service assignment visibility, and basic personal workspace settings."
         items={[
           { label: "My Dashboard", to: "/admin/my-dashboard", hint: "Overview" },
-          { label: "My Appointments", to: "/admin/my-appointments", hint: "Queue" },
           { label: "My Schedule", to: "/admin/my-schedule", hint: "Hours" },
           { label: "My Profile", to: "/admin/my-profile", hint: "Profile" }
         ]}

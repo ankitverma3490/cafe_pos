@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useBranch } from "../context/BranchContext";
-import { Menu, Settings, FileText, Monitor, Calendar as CalendarIcon, Users, BarChart2, Package, TrendingUp, Search, Bell, LayoutDashboard, Building2, ChevronDown } from "lucide-react";
+import { Menu, Settings, FileText, Monitor, Users, BarChart2, Package, TrendingUp, Search, Bell, LayoutDashboard, Building2, ChevronDown } from "lucide-react";
 
 export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogout }) {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
   const enabled = (key) => featureFlags[key] !== false;
   const canPos = can("pos") && enabled("pos");
   const canNotifications = true;
-  const canGlobalSearch = can("customers") || can("appointments") || can("services");
+  const canGlobalSearch = can("customers") || can("services");
   const canSettings = can("settings", "edit");
   const canProfile = can("myProfile");
 
@@ -83,7 +83,10 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
       try {
         const response = await api.get("/owner/global-search", { params: { q: term } });
         if (!active) return;
-        setSearchResults(response.data?.results || []);
+        const filteredResults = (response.data?.results || []).filter(
+          (item) => String(item.module || "").toLowerCase() !== "appointments" && !String(item.to || "").includes("/appointments")
+        );
+        setSearchResults(filteredResults);
         setSearchOpen(true);
       } catch {
         if (active) setSearchResults([]);
@@ -131,7 +134,6 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
     { label: "POS", path: "/admin/pos", moduleKey: "pos", featureKey: "pos", icon: <Monitor size={14} style={{marginRight: 6}} /> },
     { label: "INVOICES", path: "/admin/invoices", moduleKey: "pos", icon: <FileText size={14} style={{marginRight: 6}} /> },
     { label: "POS DASHBOARD", path: "/admin/order-dashboard", moduleKey: "orders", featureKey: "onlineOrders", icon: <Package size={14} style={{marginRight: 6}} /> },
-    { label: "APPOINTMENT", path: "/admin/appointments", moduleKey: "appointments", featureKey: "appointments", icon: <CalendarIcon size={14} style={{marginRight: 6}} /> },
     { label: "CRM", path: "/admin/customers", moduleKey: "customers", icon: <Users size={14} style={{marginRight: 6}} /> },
     { label: "REPORTS", path: "/admin/reports", moduleKey: "reports", featureKey: "reports", icon: <BarChart2 size={14} style={{marginRight: 6}} /> },
     { label: "INVENTORY", path: "/admin/inventory", moduleKey: "inventory", featureKey: "inventory", icon: <Package size={14} style={{marginRight: 6}} /> },
@@ -569,7 +571,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
           </button>
           <div className="skillify-logo-wrapper" onClick={() => navigate("/admin/dashboard")} style={{ cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", textDecoration: "none" }}>
             <img src="/skillify-logo.png" alt="Skillify" className="skillify-brand-image" />
-            <span className="skillify-brand-tagline">Salon POS</span>
+            <span className="skillify-brand-tagline">Cafe POS</span>
           </div>
           <div className="skillify-salon-name">{salonName}</div>
         </div>
@@ -581,7 +583,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
               <Search size={16} color="#64748b" />
               <input
                 type="text"
-                placeholder="Search guests, services, products, staff, invoices..."
+                placeholder="Search guests, menu items, products, staff, invoices..."
                 value={quickSearch}
                 onFocus={() => setSearchOpen(true)}
                 onChange={(event) => setQuickSearch(event.target.value)}
@@ -693,7 +695,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
                     notifications.map((notif) => (
                       <div key={notif.id} className={`notif-item ${!notif.isRead ? "unread" : ""}`} onClick={(e) => handleNotificationClick(e, notif)}>
                         <div style={{ fontSize: "1.2rem" }}>
-                          {notif.type === 'APPOINTMENT' ? '\u{1F4C5}' : notif.type === 'PAYMENT' ? '\u{1F4B5}' : notif.type === 'FEEDBACK' ? '\u2B50' : '\u{1F514}'}
+                          {notif.type === 'PAYMENT' ? '\u{1F4B5}' : notif.type === 'FEEDBACK' ? '\u2B50' : '\u{1F514}'}
                         </div>
                         <div>
                           <p><strong>{notif.title}</strong> - {notif.message}</p>

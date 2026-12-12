@@ -579,10 +579,9 @@ export default function MyDashboardPage() {
     <div className="page-shell" style={{ background: "#f1f5f9", minHeight: "100vh", paddingBottom: 60 }}>
       <ModuleTabs
         title="My Dashboard"
-        description="Staff-scoped summary for assigned bookings, attendance actions, and quick daily awareness."
+        description="Staff-scoped summary for attendance actions, schedule, and daily cafe awareness."
         items={[
           { label: "My Dashboard", to: "/admin/my-dashboard", hint: "Today" },
-          { label: "My Appointments", to: "/admin/my-appointments", hint: "Bookings" },
           { label: "My Schedule", to: "/admin/my-schedule", hint: "Hours" },
           { label: "My Profile", to: "/admin/my-profile", hint: "Profile" }
         ]}
@@ -620,15 +619,7 @@ export default function MyDashboardPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 1, gap: 16, flexWrap: "wrap" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: "#fff", marginBottom: 6 }}>My Dashboard</h1>
-            <p style={{ margin: 0, color: "#94a3b8", fontSize: 14 }}>Your staff-scoped overview for bookings, attendance, service assignments, and daily alerts.</p>
-          </div>
-          <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "rgba(59,130,246,0.2)", color: "#93c5fd", border: "1px solid rgba(59,130,246,0.3)" }}>
-              <CalendarCheck size={14} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> Today: {data.todayAppointments.length}
-            </span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "rgba(139,92,246,0.2)", color: "#c4b5fd", border: "1px solid rgba(139,92,246,0.3)" }}>
-              <Clock size={14} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> Recent: {data.recentAppointments.length}
-            </span>
+            <p style={{ margin: 0, color: "#94a3b8", fontSize: 14 }}>Your staff-scoped overview for attendance, shift schedule, and daily cafe alerts.</p>
           </div>
         </div>
       </div>
@@ -640,7 +631,7 @@ export default function MyDashboardPage() {
       )}
 
       {loading ? (
-        <PageLoader title="Loading your workspace" message="Preparing your bookings, services, attendance, and daily notification context." />
+        <PageLoader title="Loading your workspace" message="Preparing your attendance, shift schedule, and daily notification context." />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           
@@ -775,52 +766,15 @@ export default function MyDashboardPage() {
             </div>
           )}
 
-          {/* Today's Appointments Section */}
-          <div className="glass-panel" style={{ padding: 32 }}>
-            <h3 style={{ margin: "0 0 4px 0", fontSize: 18, fontWeight: 800, color: "#1e293b", display: "flex", alignItems: "center", gap: 8 }}>
-              <CalendarCheck size={18} /> Today's Assigned Appointments
-            </h3>
-            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: 13 }}>Schedule queue for services assigned to you</p>
-            
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
-              {data.recentAppointments.map((item) => {
-                const statusColors = {
-                  SCHEDULED: { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe" },
-                  IN_PROGRESS: { bg: "#fffbeb", color: "#d97706", border: "#fde68a" },
-                  COMPLETED: { bg: "#ecfdf5", color: "#059669", border: "#a7f3d0" },
-                  CANCELLED: { bg: "#f1f5f9", color: "#475569", border: "#cbd5e1" }
-                };
-                const sc = statusColors[item.status] || statusColors.SCHEDULED;
-
-                return (
-                  <div key={item.id} className="premium-card" style={{ padding: 20, display: "flex", flexDirection: "column" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
-                      <strong style={{ fontSize: 15, color: "#1e293b", fontWeight: 700 }}>{item.customer?.name}</strong>
-                      <span style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.border}`, padding: "3px 8px", borderRadius: 12, fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                        {item.status}
-                      </span>
-                    </div>
-                    <div style={{ display: "flex", gap: 6, color: "#64748b", fontSize: 12, fontWeight: 600, marginTop: "auto" }}>
-                      <span><Clock size={12} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> {new Date(item.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span>•</span>
-                      <span><MapPin size={12} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> {item.branch?.name || "Salon"}</span>
-                    </div>
-                  </div>
-                );
-              })}
-              {!data.recentAppointments.length && <EmptyState title="No assigned appointments yet" message="Your next assigned bookings will appear here as soon as they are scheduled." />}
-            </div>
-          </div>
-
           {/* Two-Column split at bottom */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 24 }}>
             
-            {/* Services */}
+            {/* Menu Specialties */}
             <div className="glass-panel" style={{ padding: 32 }}>
               <h3 style={{ margin: "0 0 4px 0", fontSize: 17, fontWeight: 800, color: "#1e293b", display: "flex", alignItems: "center", gap: 8 }}>
-                <CheckCircle2 size={18} /> My Services
+                <CheckCircle2 size={18} /> My Menu Stations
               </h3>
-              <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: 13 }}>Your active performing specialties</p>
+              <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: 13 }}>Your assigned cafe items and stations</p>
               
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {(data.assignedServices || []).map((item) => (

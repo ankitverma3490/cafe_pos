@@ -244,65 +244,19 @@ export default function PosDashboardPage() {
     setLoading(true);
     try {
       const queryParams = { startDate, endDate };
-      if (statusFilter && statusFilter !== "SCHEDULED") queryParams.status = statusFilter;
+      if (statusFilter) queryParams.status = statusFilter;
       if (selectedBranchId) queryParams.branchId = selectedBranchId;
 
-      const appointmentParams = {};
-      if (startDate) appointmentParams.from = startDate;
-      if (endDate) appointmentParams.to = endDate;
-      if (selectedBranchId) appointmentParams.branchId = selectedBranchId;
-
-      const [invoiceResponse, summaryResponse, appointmentResponse] = await Promise.all([
+      const [invoiceResponse, summaryResponse] = await Promise.all([
         api.get("/owner/invoices", { params: queryParams }),
-        api.get("/owner/invoices/reports/summary", { params: { startDate, endDate, ...(selectedBranchId ? { branchId: selectedBranchId } : {}) } }),
-        api.get("/owner/appointments", { params: appointmentParams }).catch(() => ({ data: { data: [] } }))
+        api.get("/owner/invoices/reports/summary", { params: { startDate, endDate, ...(selectedBranchId ? { branchId: selectedBranchId } : {}) } })
       ]);
 
       const invoiceRows = (invoiceResponse.data?.data || invoiceResponse.data || []).map(r => ({ ...r, _type: "invoice" }));
-      const scheduledAppointments = (appointmentResponse.data?.data || appointmentResponse.data || [])
-        .filter(a => !a.convertedInvoiceId && a.status !== "CANCELLED" && a.status !== "COMPLETED" && a.status !== "NO_SHOW")
-        .map(a => ({
-          id: a.id,
-          _type: "appointment",
-          invoiceNumber: null,
-          customer: a.customer ? { id: a.customer.id, name: a.customer.name, phone: a.customer.phone } : null,
-          items: (a.items || []).map(it => ({
-            itemType: "SERVICE",
-            serviceName: it.service?.name || "Service",
-            productId: null,
-            productName: null,
-            qty: 1,
-            unitPrice: 0,
-            taxPct: 0,
-            lineTotal: 0
-          })),
-          payments: [],
-          status: "SCHEDULED",
-          total: 0,
-          createdAt: a.createdAt,
-          startedAt: a.actualStartedAt || null,
-          completedAt: a.actualCompletedAt || null,
-          appointment: { id: a.id, status: a.status },
-          appointmentData: a,
-          discount: 0,
-          notes: a.notes || "",
-          appointmentTime: a.startAt,
-          appointmentEndTime: a.endAt,
-          staffName: a.primaryStaff?.user?.name || ""
-        }));
+      invoiceRows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-      let merged = [...invoiceRows];
-      if (!statusFilter) {
-        merged = [...merged, ...scheduledAppointments];
-      } else if (statusFilter === "SCHEDULED") {
-        merged = [...scheduledAppointments];
-      }
-
-      merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-      const scheduledCount = scheduledAppointments.length;
-      setRows(merged);
-      setSummary({ ...(summaryResponse.data || null), scheduledAppointments: scheduledCount, totalInvoices: ((summaryResponse.data?.totalInvoices) || 0) + scheduledCount });
+      setRows(invoiceRows);
+      setSummary(summaryResponse.data || null);
 
       if (params.id) {
         const detailResponse = await api.get(`/owner/invoices/${params.id}`);
@@ -987,7 +941,6 @@ export default function PosDashboardPage() {
 
         <div className="pos-dash-header-right">
           <button className={`pos-dash-filter-pill ${statusFilter === "STARTED" ? "active" : ""}`} onClick={() => setStatusFilter("STARTED")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap", background: statusFilter === "STARTED" ? "#dbeafe" : undefined, borderColor: statusFilter === "STARTED" ? "#93c5fd" : undefined, color: statusFilter === "STARTED" ? "#1d4ed8" : undefined }}>In Progress <span>{summary?.startedInvoices || 0}</span></button>
-          <button className={`pos-dash-filter-pill ${statusFilter === "SCHEDULED" ? "active" : ""}`} onClick={() => setStatusFilter("SCHEDULED")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap", background: statusFilter === "SCHEDULED" ? "#faf5ff" : undefined, borderColor: statusFilter === "SCHEDULED" ? "#d8b4fe" : undefined, color: statusFilter === "SCHEDULED" ? "#7c3aed" : undefined }}>Scheduled <span>{summary?.scheduledAppointments || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "UNPAID" ? "active" : ""}`} onClick={() => setStatusFilter("UNPAID")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap" }}>Unpaid <span>{summary?.unpaidInvoices || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "PARTIAL" ? "active" : ""}`} onClick={() => setStatusFilter("PARTIAL")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap" }}>Partial <span>{summary?.partialInvoices || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "PAID" ? "active" : ""}`} onClick={() => setStatusFilter("PAID")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap" }}>Paid <span>{summary?.paidInvoices || 0}</span></button>
@@ -1053,7 +1006,7 @@ export default function PosDashboardPage() {
                         color: "#334155",
                         border: "1px solid #e2e8f0"
                       }}>
-                        {isAppointment ? "Appointment" : (row.items || []).every(i => i.itemType === "PRODUCT") ? "Products" : (row.items || []).every(i => i.itemType === "SERVICE") ? "Services" : "Items"}
+                        {isAppointment ? "Order" : (row.items || []).every(i => i.itemType === "PRODUCT") ? "Products" : (row.items || []).every(i => i.itemType === "SERVICE") ? "Menu Items" : "Items"}
                       </span>
                     )}
                   </div>

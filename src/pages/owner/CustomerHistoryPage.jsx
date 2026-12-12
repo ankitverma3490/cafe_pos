@@ -48,7 +48,6 @@ export default function CustomerHistoryPage() {
     if (!customer) return null;
     return {
       invoices: customer.invoices?.length || 0,
-      appointments: customer.appointments?.length || 0,
       memberships: customer.memberships?.length || 0,
       packages: customer.packages?.length || 0
     };
@@ -58,7 +57,7 @@ export default function CustomerHistoryPage() {
     <div className="page-shell customer-timeline-page">
       <ModuleTabs
         title="Customer Timeline"
-        description="Complete CRM view with service history, billing, memberships, packages, and event trail."
+        description="Complete CRM view with order history, billing, memberships, packages, and event trail."
         items={[
           { label: "Customer List", to: "/admin/customers", hint: "Back" },
           { label: "History View", to: `/admin/customers/${id}/history`, hint: "Profile" },
@@ -86,15 +85,6 @@ export default function CustomerHistoryPage() {
               <div className="customer-stat-content">
                 <div className="customer-stat-value">{summary.invoices}</div>
                 <div className="customer-stat-label">Invoices</div>
-              </div>
-            </div>
-            <div className="customer-stat-card">
-              <div className="customer-stat-icon" style={{ background: '#f5f3ff', color: '#8b5cf6' }}>
-                <CalendarDays size={24} />
-              </div>
-              <div className="customer-stat-content">
-                <div className="customer-stat-value">{summary.appointments}</div>
-                <div className="customer-stat-label">Appointments</div>
               </div>
             </div>
             <div className="customer-stat-card">
@@ -173,7 +163,6 @@ export default function CustomerHistoryPage() {
               <div className="customer-activity-tabs">
                 {[
                   { key: "timeline", label: "Timeline", icon: Activity },
-                  { key: "appointments", label: "Appointments", icon: CalendarDays },
                   { key: "billing", label: "Billing", icon: FileText },
                   { key: "loyalty", label: "Loyalty", icon: Gift }
                 ].map((item) => {
@@ -213,29 +202,6 @@ export default function CustomerHistoryPage() {
                       </div>
                     ))}
                     {!customer.timelineEntries?.length && <EmptyState title="No timeline activity yet" message="Customer visits, purchases, and CRM updates will appear here over time." />}
-                  </div>
-                )}
-
-                {tab === "appointments" && (
-                  <div className="customer-timeline-list">
-                    {(customer.appointments || []).map((appointment) => (
-                      <div key={appointment.id} className="customer-timeline-item">
-                        <div className="timeline-icon-wrapper" style={{ background: '#f5f3ff', color: '#8b5cf6' }}>
-                          <CalendarDays size={20} />
-                        </div>
-                        <div className="timeline-content">
-                          <div className="timeline-header">
-                            <div className="timeline-title">{appointment.title || appointment.branch?.name || "Appointment"}</div>
-                            <span className={`status-badge ${getStatusClass(appointment.status)}`}>{appointment.status}</span>
-                          </div>
-                          <div className="timeline-desc"><Clock size={14} style={{ display: 'inline', marginRight: 6, verticalAlign: 'text-top' }}/>{formatDate(appointment.startAt)} - {formatDate(appointment.endAt)}</div>
-                          <div className="timeline-meta">
-                            {(appointment.items || []).map((item) => <span key={item.id} className="timeline-badge"><Tag size={10} style={{ display: 'inline', marginRight: 4 }}/>{item.service?.name}</span>)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                    {!customer.appointments?.length && <EmptyState title="No appointments yet" message="Upcoming or past appointments will appear here once bookings exist for this customer." />}
                   </div>
                 )}
 

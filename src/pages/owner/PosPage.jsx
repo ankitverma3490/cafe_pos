@@ -1640,14 +1640,9 @@ export default function PosPage() {
       {/* TOP BAR */}
       <div className="pos-topbar">
         <div className="pos-topbar-left">
-          <div className="pos-gender-toggles">
-            <button className={`pos-gender-btn ${posGender === "ALL" ? "active" : ""}`} onClick={() => setPosGender("ALL")}>All</button>
-            <button className={`pos-gender-btn ${posGender === "FEMALE" ? "active" : ""}`} onClick={() => setPosGender("FEMALE")}>Female</button>
-            <button className={`pos-gender-btn ${posGender === "MALE" ? "active" : ""}`} onClick={() => setPosGender("MALE")}>Male</button>
-          </div>
           <div className="pos-search-wrapper">
             <input 
-              placeholder={tab === "billing" ? "Search Service" : tab === "products" ? "Search Product" : tab === "packages" ? "Search Package" : "Search Membership"} 
+              placeholder={tab === "billing" ? "Search Menu Item" : tab === "products" ? "Search Product" : tab === "packages" ? "Search Package" : "Search Membership"} 
               value={
                   tab === 'billing' ? serviceSearch : 
                   tab === 'products' ? productSearch : 
@@ -1666,7 +1661,7 @@ export default function PosPage() {
           </div>
         </div>
         <div className="pos-topbar-right">
-          <button className={`pos-top-tab ${tab === "billing" ? "active" : ""}`} onClick={() => setTab("billing")}>Add Service</button>
+          <button className={`pos-top-tab ${tab === "billing" ? "active" : ""}`} onClick={() => setTab("billing")}>Menu Items</button>
           <button className={`pos-top-tab ${tab === "products" ? "active" : ""}`} onClick={() => setTab("products")}>Add Product</button>
           <button className="pos-top-tab" onClick={() => {
             if (!form.customerId) {
@@ -1710,7 +1705,7 @@ export default function PosPage() {
         >
           <span className="pos-mobile-nav-title">🛍️ Catalog</span>
           <span className="pos-mobile-nav-subtitle">
-            {tab === "billing" ? "Services" : tab === "products" ? "Products" : tab === "packages" ? "Packages" : "Memberships"}
+            {tab === "billing" ? "Menu Items" : tab === "products" ? "Products" : tab === "packages" ? "Packages" : "Memberships"}
           </span>
         </button>
         <button
@@ -2460,7 +2455,7 @@ export default function PosPage() {
               {status.success && <span style={{ color: "#10b981", fontWeight: 500, fontSize: "13px" }}>{status.success}</span>}
             </div>
             <button type="button" className="pos-btn-clear" onClick={() => { setForm(c => ({ ...c, items: [], discount: 0, giftVoucherCode: "", couponCode: "", packageRedemptions: [] })); setTipEntries([]); setCouponValidation(null); setCouponCodeInput(""); setGiftCardDiscount(0); }}>Clear</button>
-            <button type="button" className="pos-btn-create" disabled={submitting || !!activeServiceInvoice} title={activeServiceInvoice ? "Customer already has an active service. Complete it first." : ""} onClick={() => !submitting && submitInvoice("start")} style={{ background: activeServiceInvoice ? "#94a3b8" : "#2563eb", cursor: activeServiceInvoice ? "not-allowed" : "pointer" }}>Start</button>
+            <button type="button" className="pos-btn-create" disabled={submitting || !!activeServiceInvoice} title={activeServiceInvoice ? "Customer already has an active order. Complete it first." : ""} onClick={() => !submitting && submitInvoice("start")} style={{ background: activeServiceInvoice ? "#94a3b8" : "#2563eb", cursor: activeServiceInvoice ? "not-allowed" : "pointer" }}>Start</button>
             <button type="button" className="pos-btn-complete" disabled={submitting} onClick={() => !submitting && submitInvoice("complete")}>Complete & Bill</button>
           </div>
         </div>
@@ -2533,7 +2528,7 @@ export default function PosPage() {
             <div style={{ width: 64, height: 64, background: "#d1fae5", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
               <svg width="32" height="32" style={{ color: "#10b981" }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
             </div>
-            <h3 style={{ marginTop: 0, marginBottom: 8, color: "#0f172a", fontSize: "20px", fontWeight: 700 }}>{createdInvoice.status === "STARTED" ? "Service Started" : "Invoice Created"}</h3>
+            <h3 style={{ marginTop: 0, marginBottom: 8, color: "#0f172a", fontSize: "20px", fontWeight: 700 }}>{createdInvoice.status === "STARTED" ? "Order Started" : "Invoice Created"}</h3>
             <p style={{ color: "#64748b", fontSize: "14px", marginBottom: 24 }}>Invoice #{createdInvoice.invoiceNumber} {createdInvoice.status === "STARTED" ? "is now in progress." : "has been generated successfully."}</p>
             
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -2733,7 +2728,7 @@ export default function PosPage() {
                           <span style={{ fontSize:"0.95rem", fontWeight:700, color:"#0f172a" }}>{pkg.validityDays} Days</span>
                         </div>
                       </div>
-                      <div style={{ fontSize:"0.8rem", fontWeight:700, color:"#475569", marginBottom:8, textTransform:"uppercase" }}>Included Services</div>
+                      <div style={{ fontSize:"0.8rem", fontWeight:700, color:"#475569", marginBottom:8, textTransform:"uppercase" }}>Included Menu Items</div>
                       <div style={{ display:"flex", flexDirection:"column", gap:6, flex: 1 }}>
                         {(pkg.services||[]).map((s,i) => (
                           <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems: "center", fontSize:"0.85rem", color:"#334155", background: "#f8fafc", padding: "6px 10px", borderRadius: 6 }}>
@@ -2760,7 +2755,7 @@ export default function PosPage() {
                 {/* Services List */}
                 {pkgDraft.customServices.length > 0 && (
                   <div>
-                    <div style={{ fontWeight:700, color:"#0f172a", fontSize:"1rem", marginBottom:10, paddingBottom: 6, borderBottom: "1px solid #f1f5f9" }}>Selected Services</div>
+                    <div style={{ fontWeight:700, color:"#0f172a", fontSize:"1rem", marginBottom:10, paddingBottom: 6, borderBottom: "1px solid #f1f5f9" }}>Selected Menu Items</div>
                     <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                       {pkgDraft.customServices.map((svc, idx) => (
                         <div key={idx} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"12px 16px", border:"1px solid #e2e8f0", borderRadius:10, background:"#f8fafc", flexWrap:"wrap", gap: 8 }}>
@@ -2782,9 +2777,9 @@ export default function PosPage() {
                 <div className="pos-modal-pkg-add-grid">
                   {/* Add Services Search Bar */}
                   <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
-                    <label style={{ fontWeight:700, color:"#334155", fontSize:"0.88rem" }}>Add Services to Package</label>
+                    <label style={{ fontWeight:700, color:"#334155", fontSize:"0.88rem" }}>Add Menu Items to Package</label>
                     <div style={{ position:"relative" }}>
-                      <input placeholder="Search Service..." value={pkgServiceSearch} onChange={e => setPkgServiceSearch(e.target.value)} style={{ width:"100%", padding:"10px 14px", paddingRight:36, border:"1px solid #cbd5e1", borderRadius:8, fontSize:"0.9rem", boxSizing:"border-box", outline: "none", transition: "border-color 0.2s" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
+                      <input placeholder="Search Menu Item..." value={pkgServiceSearch} onChange={e => setPkgServiceSearch(e.target.value)} style={{ width:"100%", padding:"10px 14px", paddingRight:36, border:"1px solid #cbd5e1", borderRadius:8, fontSize:"0.9rem", boxSizing:"border-box", outline: "none", transition: "border-color 0.2s" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
                       <span style={{ position:"absolute", right:12, top:10, color:"#94a3b8", fontWeight:700 }}>🔍</span>
                       {pkgServiceSearch.trim() && (
                         <div style={{ position:"absolute", top:"100%", left:0, right:0, background:"#fff", border:"1px solid #e2e8f0", borderRadius:8, maxHeight:200, overflowY:"auto", marginTop:6, zIndex:20, boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}>
@@ -2841,7 +2836,7 @@ export default function PosPage() {
                 {/* Totals */}
                 <div className="pos-modal-pkg-totals">
                   <div style={{ flex: 1 }}>
-                    <div style={{ color:"#475569", fontWeight:600, fontSize: "0.8rem", textTransform: "uppercase", marginBottom: 2 }}>Total Service Value</div> 
+                    <div style={{ color:"#475569", fontWeight:600, fontSize: "0.8rem", textTransform: "uppercase", marginBottom: 2 }}>Total Menu Value</div> 
                     <div style={{ fontWeight:800, color:"#0f172a", fontSize: "1.15rem" }}>{formatMoney(pkgDraft.customServices.reduce((acc,s)=>acc+(Number(s.price||0)*Number(s.qty||1)),0))}</div>
                   </div>
                   <div style={{ flex: 1 }}>
@@ -3312,7 +3307,7 @@ export default function PosPage() {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={() => setShowTimeModal(false)}>
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', maxHeight: '80vh', overflow: 'hidden', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)' }} onClick={e => e.stopPropagation()}>
             <div style={{ padding: '20px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f8fafc' }}>
-              <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a', fontWeight: 700 }}>Service Time</h2>
+              <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a', fontWeight: 700 }}>Order Time</h2>
               <button type="button" onClick={() => setShowTimeModal(false)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: '#64748b' }}>✕</button>
             </div>
             <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto' }}>
@@ -3602,7 +3597,7 @@ export default function PosPage() {
                       <div style={{ fontSize: "0.85rem", color: "#64748b" }}>Valid Till: {cp.endsAt ? new Date(cp.endsAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "N/A"}</div>
                     </div>
                     <div style={{ padding: "8px 16px" }}>
-                      <div style={{ fontWeight: 600, color: "#334155", marginBottom: 8 }}>Services:</div>
+                      <div style={{ fontWeight: 600, color: "#334155", marginBottom: 8 }}>Menu Items:</div>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
                         <thead>
                           <tr style={{ borderBottom: "1px solid #e2e8f0" }}>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
-import { Scissors, Edit2, Plus, Trash2, FileSpreadsheet } from "lucide-react";
+import { UtensilsCrossed, Edit2, Plus, Trash2, FileSpreadsheet } from "lucide-react";
 import { api } from "../../api/client";
 import { downloadFromApi } from "../../utils/download";
 import EmptyState from "../../components/EmptyState";
@@ -11,14 +11,13 @@ import "./ServiceHubPage.css";
 
 
 const DURATION_OPTIONS = [
+  { value: 5, label: "5 min" },
+  { value: 10, label: "10 min" },
   { value: 15, label: "15 min" },
+  { value: 20, label: "20 min" },
   { value: 30, label: "30 min" },
   { value: 45, label: "45 min" },
-  { value: 60, label: "1 hour" },
-  { value: 120, label: "2 hours" },
-  { value: 180, label: "3 hours" },
-  { value: 240, label: "4 hours" },
-  { value: 300, label: "5 hours" }
+  { value: 60, label: "1 hour" }
 ];
 
 const initialServiceForm = {
@@ -26,7 +25,7 @@ const initialServiceForm = {
   branchId: "",
   gender: "UNISEX",
   price: 0,
-  durationMin: 30,
+  durationMin: 10,
   taxRate: 0,
   commissionPct: 0,
   onlineBookingEnabled: false,
@@ -95,7 +94,7 @@ export default function ServiceCategoriesPage() {
       setBranches(branchesRes.data || []);
       setProducts(productsRes.data || []);
     } catch (err) {
-      setError(formatApiError(err, "Failed to load service manager"));
+      setError(formatApiError(err, "Failed to load menu catalog"));
     } finally {
       setLoading(false);
     }
@@ -177,7 +176,7 @@ export default function ServiceCategoriesPage() {
 
   const openNewService = () => {
     if (!selectedSubId) {
-      setError("First select a subcategory, then services can be added.");
+      setError("First select a subcategory, then menu items can be added.");
       return;
     }
     setStatus({ error: "", success: "" });
@@ -295,11 +294,11 @@ export default function ServiceCategoriesPage() {
   const saveService = async (event) => {
     event.preventDefault();
     if (!serviceForm.name.trim()) {
-      setError("Service name is required.");
+      setError("Menu item name is required.");
       return;
     }
     if (!serviceForm.categoryId) {
-      setError("Save the service under a subcategory.");
+      setError("Save the menu item under a subcategory.");
       return;
     }
     const payload = {
@@ -475,7 +474,7 @@ export default function ServiceCategoriesPage() {
   };
 
   if (loading) {
-    return <PageLoader title="Loading service catalog" message="Preparing categories, subcategories, and services." />;
+    return <PageLoader title="Loading menu catalog" message="Preparing menu categories, subcategories, and items." />;
   }
 
   const inputStyle = { width: "100%", padding: "10px 14px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 14, outline: "none", boxSizing: "border-box", fontFamily: "inherit", transition: "border-color 0.2s" };
@@ -510,18 +509,18 @@ export default function ServiceCategoriesPage() {
       {/* Page Header */}
       <div style={{ background: "#fff", borderBottom: "1px solid #e2e8f0", padding: "20px 28px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "#0f172a" }}>Service Catalog</h1>
-          <p style={{ margin: "4px 0 0", color: "#64748b", fontSize: 14 }}>Manage categories, subcategories and services</p>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "#0f172a" }}>Menu Catalog</h1>
+          <p style={{ margin: "4px 0 0", color: "#64748b", fontSize: 14 }}>Manage menu categories, subcategories, and items</p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe" }}>
-            {filteredCategories.length} Categories
+            {filteredCategories.length} Menu Categories
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#f0fdf4", color: "#16a34a", border: "1px solid #bbf7d0" }}>
             {totalSubcategories} Subcategories
           </span>
           {selectedSubcategory && <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#fef3c7", color: "#d97706", border: "1px solid #fde68a" }}>
-            {items.length} Services
+            {items.length} Menu Items
           </span>}
         </div>
       </div>
@@ -631,7 +630,7 @@ export default function ServiceCategoriesPage() {
                     <div style={{ color: selectedSubId === subcategory.id ? "#1d4ed8" : "#0f172a", fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                       {subcategory.name}
                     </div>
-                    <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>{(subcategory.services || []).length} services</div>
+                    <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>{(subcategory.services || []).length} items</div>
                   </div>
                   <div className="sub-actions" style={{ display: "flex", gap: 2, opacity: 0, transition: "opacity 0.15s", flexShrink: 0 }}>
                     <button type="button" onClick={e => { e.stopPropagation(); setEditingSubId(subcategory.id); setSubInput(subcategory.name); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#e2e8f0"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Edit">
@@ -661,7 +660,7 @@ export default function ServiceCategoriesPage() {
           {/* Top bar */}
           <div className="responsive-header-services" style={{ padding: "12px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "#fff" }}>
             <div style={{ fontWeight: 700, fontSize: 14, color: "#0f172a", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {selectedSubcategory ? `${selectedCategory?.name} / ${selectedSubcategory.name}` : "Services"}
+              {selectedSubcategory ? `${selectedCategory?.name} / ${selectedSubcategory.name}` : "Menu Items"}
             </div>
             <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
               <button type="button" onClick={handleImportClick} style={{ padding: "7px 14px", background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: 13 }}>Import CSV</button>
@@ -669,7 +668,7 @@ export default function ServiceCategoriesPage() {
               <button type="button" onClick={handleDownloadTestExcel} style={{ padding: "7px 14px", background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <FileSpreadsheet size={15} /> Test Excel Sheet
               </button>
-              <button type="button" onClick={openNewService} style={{ padding: "7px 18px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13 }}>+ Add Service</button>
+              <button type="button" onClick={openNewService} style={{ padding: "7px 18px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13 }}>+ Add Menu Item</button>
             </div>
           </div>
 
@@ -677,22 +676,22 @@ export default function ServiceCategoriesPage() {
           <div style={{ padding: "12px 20px", borderBottom: "1px solid #e2e8f0", background: "#fff" }}>
             <div style={{ position: "relative" }}>
               <svg style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              <input placeholder="Search services..." value={svcSearch} onChange={e => setSvcSearch(e.target.value)} style={{ ...inputStyle, paddingLeft: 36, fontSize: 13 }} />
+              <input placeholder="Search menu items..." value={svcSearch} onChange={e => setSvcSearch(e.target.value)} style={{ ...inputStyle, paddingLeft: 36, fontSize: 13 }} />
             </div>
           </div>
 
-          {/* Service List */}
+          {/* Menu Item List */}
           <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
             {!selectedSubcategory ? (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", color: "#94a3b8", gap: 12 }}>
                 <div style={{ width: 64, height: 64, background: "#f1f5f9", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Scissors size={28} color="#94a3b8" />
+                  <UtensilsCrossed size={28} color="#94a3b8" />
                 </div>
                 <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#64748b" }}>Select a subcategory</p>
-                <p style={{ margin: 0, fontSize: 13 }}>Choose from the left columns to view services</p>
+                <p style={{ margin: 0, fontSize: 13 }}>Choose from the left columns to view menu items</p>
               </div>
             ) : currentItems.length === 0 ? (
-              <EmptyState title={svcSearch ? "No matching services" : "No services yet"} message={svcSearch ? "Clear the search and try again." : "Click '+ Add Service' to add the first service."} />
+              <EmptyState title={svcSearch ? "No matching menu items" : "No menu items yet"} message={svcSearch ? "Clear the search and try again." : "Click '+ Add Menu Item' to add the first item."} />
             ) : (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
@@ -716,8 +715,7 @@ export default function ServiceCategoriesPage() {
                       </div>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         <span style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>₹{Number(service.price || 0)}</span>
-                        <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{service.durationMin || 30} min</span>
-                        <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{service.gender || "UNISEX"}</span>
+                        <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>Prep: {service.durationMin || 10} min</span>
                         {service.isFeatured && <span style={{ background: "#fef3c7", color: "#d97706", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>★ Featured</span>}
                         {service.onlineBookingEnabled && <span style={{ background: "#f0fdf4", color: "#16a34a", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>Online</span>}
                       </div>
@@ -745,7 +743,7 @@ export default function ServiceCategoriesPage() {
             {/* Modal Header */}
             <div style={{ padding: "20px 28px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8fafc", borderTopLeftRadius: 18, borderTopRightRadius: 18 }}>
               <span style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: 8 }}>
-                {editingServiceId ? <><Edit2 size={20} color="#64748b" /> Edit Service</> : <><Plus size={20} color="#64748b" /> Create Service</>}
+                {editingServiceId ? <><Edit2 size={20} color="#64748b" /> Edit Menu Item</> : <><Plus size={20} color="#64748b" /> Create Menu Item</>}
               </span>
               <button type="button" onClick={() => setServiceModalOpen(false)} style={{ background: "#e2e8f0", border: "none", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 16, transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#cbd5e1"} onMouseLeave={e => e.currentTarget.style.background = "#e2e8f0"}>×</button>
             </div>
@@ -760,35 +758,27 @@ export default function ServiceCategoriesPage() {
               {/* Name */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <div>
-                  <label style={labelStyle}>Service Name *</label>
-                  <input value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Trendy Cut, Deep Cleanup..." style={inputStyle} />
+                  <label style={labelStyle}>Menu Item Name *</label>
+                  <input value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Cappuccino, Cold Brew, Croissant..." style={inputStyle} />
                 </div>
               </div>
 
-              {/* Subcategory + Gender */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              {/* Subcategory */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <div>
                   <label style={labelStyle}>Subcategory</label>
                   <input value={selectedSubcategory ? `${selectedCategory?.name} / ${selectedSubcategory.name}` : ""} disabled style={{ ...inputStyle, background: "#f8fafc", color: "#64748b" }} />
                 </div>
-                <div>
-                  <label style={labelStyle}>Gender</label>
-                  <CustomDropdown value={serviceForm.gender} onChange={e => setServiceForm(c => ({ ...c, gender: e.target.value }))} style={inputStyle}>
-                    <option value="UNISEX">Unisex</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="MALE">Male</option>
-                  </CustomDropdown>
-                </div>
               </div>
 
-              {/* Price + Duration */}
+              {/* Price + Prep Time */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
                   <label style={labelStyle}>Price *</label>
                   <input type="number" min="0" value={serviceForm.price} onChange={e => setServiceForm(c => ({ ...c, price: e.target.value }))} style={inputStyle} />
                 </div>
                 <div>
-                  <label style={labelStyle}>Duration</label>
+                  <label style={labelStyle}>Prep Time</label>
                   <CustomDropdown value={serviceForm.durationMin} onChange={e => setServiceForm(c => ({ ...c, durationMin: e.target.value }))} style={inputStyle}>
                     {DURATION_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                   </CustomDropdown>
@@ -810,15 +800,15 @@ export default function ServiceCategoriesPage() {
               {/* Description */}
               <div>
                 <label style={labelStyle}>Description</label>
-                <textarea rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional service notes..." style={{ ...inputStyle, resize: "vertical" }} />
+                <textarea rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional item description or ingredients..." style={{ ...inputStyle, resize: "vertical" }} />
               </div>
 
               {/* Consumables */}
               <div style={{ background: "#f8fafc", padding: "16px 20px", borderRadius: 10, border: "1px solid #e2e8f0" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div>
-                    <label style={{ ...labelStyle, marginBottom: 0 }}>Consumables</label>
-                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Add consumable products used by this service</div>
+                    <label style={{ ...labelStyle, marginBottom: 0 }}>Ingredients / Consumables</label>
+                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Add raw materials or consumables used by this menu item</div>
                   </div>
                   <button type="button" onClick={() => setServiceForm({...serviceForm, consumables: [...(serviceForm.consumables || []), { productId: "", reqdQty: 0, productName: "", variation: "" }]})} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>+ Add</button>
                 </div>
@@ -858,9 +848,9 @@ export default function ServiceCategoriesPage() {
                 {!(serviceForm.consumables || []).length && <p style={{ margin: 0, fontSize: 13, color: "#94a3b8", fontStyle: "italic" }}>No consumables added</p>}
               </div>
 
-              {/* Service Image */}
+              {/* Menu Item Image */}
               <div>
-                <label style={labelStyle}>Service Image</label>
+                <label style={labelStyle}>Menu Item Image</label>
                 <div style={{ display: "flex", gap: 10 }}>
                   {serviceForm.imageUrl ? (
                     serviceForm.imageUrl === "uploading" ? (
@@ -909,7 +899,7 @@ export default function ServiceCategoriesPage() {
               {/* Toggles */}
               <div style={{ display: "flex", gap: 24, flexWrap: "wrap", padding: "12px 0", borderTop: "1px solid #f1f5f9" }}>
                 {[
-                  { key: "onlineBookingEnabled", label: "Enable Online Booking" },
+                  { key: "onlineBookingEnabled", label: "Available for Online Order" },
                   { key: "isFeatured", label: "Featured" },
                   { key: "isPopular", label: "Popular" }
                 ].map(({ key, label }) => (
@@ -925,7 +915,7 @@ export default function ServiceCategoriesPage() {
             <div style={{ padding: "16px 28px", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "flex-end", gap: 12, background: "#f8fafc", borderBottomLeftRadius: 18, borderBottomRightRadius: 18 }}>
               <button type="button" onClick={() => setServiceModalOpen(false)} style={{ padding: "10px 24px", background: "#fff", color: "#334155", border: "1px solid #cbd5e1", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: 14 }}>Cancel</button>
               <button type="submit" style={{ padding: "10px 28px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-                {editingServiceId ? "Save Changes" : "Create Service"}
+                {editingServiceId ? "Save Changes" : "Create Menu Item"}
               </button>
             </div>
           </form>
