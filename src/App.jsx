@@ -203,6 +203,10 @@ const Protected = () => {
       label: "System",
       hint: "Help and config",
       items: [
+        (can("support") || isOwner) && {
+          label: "Support Tickets",
+          to: "/admin/support-tickets"
+        },
         can("settings", "edit") && {
           label: "Settings",
           to: "/admin/settings/generic"

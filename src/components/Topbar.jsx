@@ -742,6 +742,14 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
                     Logout
                   </span>
                 </button>
+                {can('support') && (
+                  <button 
+                    className="profile-dropdown-btn secondary" 
+                    onClick={() => { setIsProfileOpen(false); navigate("/admin/support-tickets"); }}
+                  >
+                    Support Tickets
+                  </button>
+                )}
                 {can('auditLogs') && (
                   <button 
                     className="profile-dropdown-btn secondary" 
