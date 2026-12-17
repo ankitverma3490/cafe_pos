@@ -1,17 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
-import { useBranch } from "../context/BranchContext";
-import { Menu, Settings, FileText, Monitor, Users, BarChart2, Package, TrendingUp, Search, Bell, LayoutDashboard, Building2, ChevronDown } from "lucide-react";
+import { Menu, Settings, FileText, Monitor, Users, BarChart2, Package, TrendingUp, Search, Bell, LayoutDashboard } from "lucide-react";
 
 export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { branches, selectedBranchId, selectedBranchName, setSelectedBranchId, isOwner } = useBranch();
   const [cafeName, setCafeName] = useState("");
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isBranchOpen, setIsBranchOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [quickSearch, setQuickSearch] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -60,7 +57,6 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
       if (!event.target.closest?.(".skillify-search-wrap")) setSearchOpen(false);
       if (!event.target.closest?.(".skillify-notif-wrap")) setIsNotifOpen(false);
       if (!event.target.closest?.(".skillify-profile-wrap")) setIsProfileOpen(false);
-      if (!event.target.closest?.(".skillify-branch-wrap")) setIsBranchOpen(false);
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -633,38 +629,6 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
         ) : null}
 
         <div className="skillify-top-right">
-          {/* Branch Selector â€” Owner only */}
-          {isOwner ? (
-          <div className="skillify-branch-wrap">
-            <button className="skillify-branch-btn" onClick={() => setIsBranchOpen(!isBranchOpen)}>
-              <Building2 size={14} color="#64748b" style={{ flexShrink: 0 }} />
-              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 130 }}>{selectedBranchName}</span>
-              <ChevronDown size={14} color="#64748b" style={{ flexShrink: 0 }} />
-            </button>
-            {isBranchOpen && (
-              <div className="skillify-branch-dropdown" onClick={e => e.stopPropagation()}>
-                <button className={`skillify-branch-option ${!selectedBranchId ? "active" : ""}`} onClick={() => { setSelectedBranchId(""); setIsBranchOpen(false); }}>
-                  <svg className="skillify-branch-option-check" viewBox="0 0 16 16" fill="none">{!selectedBranchId ? <path d="M2 8.5l4 4 8-8" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/> : null}</svg>
-                  All Branches
-                </button>
-                {branches.filter(b => b.isActive).map(branch => (
-                  <button key={branch.id} className={`skillify-branch-option ${selectedBranchId === branch.id ? "active" : ""}`} onClick={() => { setSelectedBranchId(branch.id); setIsBranchOpen(false); }}>
-                    <svg className="skillify-branch-option-check" viewBox="0 0 16 16" fill="none">{selectedBranchId === branch.id ? <path d="M2 8.5l4 4 8-8" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/> : null}</svg>
-                    {branch.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          ) : (
-            <div className="skillify-branch-wrap">
-              <span className="skillify-branch-btn" style={{ cursor: "default" }}>
-                <Building2 size={14} color="#64748b" style={{ flexShrink: 0 }} />
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 130 }}>{selectedBranchName}</span>
-              </span>
-            </div>
-          )}
-
           <div className="skillify-date">{dateStr}</div>
           
           {/* Notifications */}

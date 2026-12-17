@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import CustomDropdown from './common/CustomDropdown';
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Zap,
@@ -15,7 +14,6 @@ import {
   X,
   LogOut,
   Globe,
-  Building2,
   Bell,
   Search,
   Monitor,
@@ -24,7 +22,6 @@ import {
   Package,
   TrendingUp
 } from "lucide-react";
-import { useBranch } from "../context/BranchContext";
 import { api } from "../api/client";
 
 
@@ -53,7 +50,6 @@ const isGroupActive = (group, pathname) =>
 export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true, onToggleSidebar }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { branches, selectedBranchId, setSelectedBranchId, isOwner } = useBranch();
   const [notifications, setNotifications] = useState([]);
   const permissions = auth?.membership?.permissions || {};
   const canNotifications = Array.isArray(permissions["notifications"]) && permissions["notifications"].includes("view");
@@ -149,22 +145,6 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
         {/* Nav Groups */}
         <nav className="sidebar-nav" style={{ overflowY: 'auto', flex: '1 1 auto', minHeight: 0, paddingBottom: '40px' }}>
           <div className="sidebar-mobile-only-actions">
-            {isOwner && branches.length > 0 && (
-              <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>Selected Branch</div>
-                <CustomDropdown 
-                  value={selectedBranchId}
-                  onChange={(e) => setSelectedBranchId(e.target.value)}
-                  style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #e2e8f0", fontSize: 13, backgroundColor: "#f8fafc", color: "#334155", fontWeight: 500, outline: "none", cursor: "pointer" }}
-                >
-                  <option value="">All Branches</option>
-                  {branches.map(b => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
-                </CustomDropdown>
-              </div>
-            )}
-            
             <div style={{ display: "flex", gap: 8 }}>
 
               {canNotifications && (

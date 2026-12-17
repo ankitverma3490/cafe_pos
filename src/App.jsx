@@ -145,9 +145,8 @@ const Protected = () => {
     },
     {
       label: "Setup",
-      hint: "Branches and team",
+      hint: "Team and roles",
       items: [
-        isOwner && can("branches") && { label: "Branches", to: "/admin/branches" },
         can("staff") && {
           label: "Staff Details",
           to: "/admin/users"
@@ -247,7 +246,6 @@ const Protected = () => {
       label: "Manage",
       hint: "Cafe lifecycle",
       items: [
-        ...(isOwner ? [{ label: "Branches", to: "/admin/branches" }] : []),
         { label: "Menu Items", to: "/admin/services" },
         {
           label: "Staff & Roles",
@@ -304,7 +302,9 @@ const Protected = () => {
       <div className="app-content-wrapper">
         <Topbar auth={auth} sidebarExpanded={sidebarExpanded} onToggleSidebar={() => setSidebarExpanded((current) => !current)} onLogout={logout} />
         <main className="app-main">
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
@@ -381,7 +381,7 @@ export default function App() {
     <>
       <div key={location.pathname} className="route-progress active" aria-hidden="true" />
       <Suspense fallback={<RouteFallback />}>
-        <div key={location.pathname} className="route-stage">
+        <div className="route-stage">
           <Routes location={location}>
             <Route path="/" element={<Navigate to="/login" replace />} />
 

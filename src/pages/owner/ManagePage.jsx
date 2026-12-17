@@ -3,7 +3,6 @@ import { Layers3, UtensilsCrossed, Users, CalendarDays, Boxes, BadgeCheck, Spark
 import ModuleTabs from "../../components/ModuleTabs";
 
 const manageCards = [
-  { title: "Branches", description: "Locations, outlets, and cafe identity.", to: "/admin/branches", icon: Layers3 },
   { title: "Menu Items", description: "Menu catalog and categories.", to: "/admin/services", icon: UtensilsCrossed },
   { title: "Staff & Roles", description: "Users, baristas, and access rules.", to: "/admin/users", icon: Users },
   { title: "Staff Schedule", description: "Availability, shifts, and roster.", to: "/admin/staff-schedule", icon: CalendarDays },
