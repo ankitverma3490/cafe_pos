@@ -310,7 +310,7 @@ export default function EnquiriesPage() {
       "Client Name (Mandatory)",
       "Mobile No (Mandatory)",
       "Email (Optional)",
-      "Service Interested (Optional)",
+      "Menu Item / Catering Interested (Optional)",
       "Source (Optional)",
       "Priority (Optional: LOW/MEDIUM/HIGH)",
       "Status (Optional: NEW/CONTACTED/INTERESTED/CONVERTED/LOST)",
@@ -320,11 +320,11 @@ export default function EnquiriesPage() {
     ];
 
     const sampleRows = [
-      ["Pooja Sharma", "9876543210", "pooja.sharma@example.com", "Hair Spa", "Instagram", "HIGH", "NEW", "2500", "2026-03-25", "Interested in bridal package inquiry"],
-      ["Rahul Verma", "9812345678", "rahul.v@example.com", "Beard Trim & Styling", "Walk-in", "MEDIUM", "CONTACTED", "800", "2026-03-22", "Followed up via phone call"],
-      ["Ananya Roy", "9898765432", "ananya.roy@example.com", "Facial & Glow Treatment", "Website", "HIGH", "INTERESTED", "3500", "2026-03-24", "Requested weekend appointment slot"],
-      ["Vikas Kapoor", "9765432109", "vikas.k@example.com", "Men's Haircut", "Referral", "LOW", "NEW", "500", "", "Friend referred by existing member"],
-      ["Simran Kaur", "9988776655", "simran.kaur@example.com", "Keratin Treatment", "Phone Call", "HIGH", "INTERESTED", "6000", "2026-03-26", "Asked about chemical-free keratin options"]
+      ["Pooja Sharma", "9876543210", "pooja.sharma@example.com", "Corporate Tea & Snacks Combo", "Instagram", "HIGH", "NEW", "5000", "2026-03-25", "Interested in office evening snacks catering"],
+      ["Rahul Verma", "9812345678", "rahul.v@example.com", "Birthday Cafe Booking", "Walk-in", "MEDIUM", "CONTACTED", "3500", "2026-03-22", "Followed up via phone call for 15 guests"],
+      ["Ananya Roy", "9898765432", "ananya.roy@example.com", "Bulk Chai Flasks", "Website", "HIGH", "INTERESTED", "2000", "2026-03-24", "Requested weekend event delivery"],
+      ["Vikas Kapoor", "9765432109", "vikas.k@example.com", "Cafe Membership Plan", "Referral", "LOW", "NEW", "1500", "", "Friend referred by existing member"],
+      ["Simran Kaur", "9988776655", "simran.kaur@example.com", "Event Catering Package", "Phone Call", "HIGH", "INTERESTED", "8000", "2026-03-26", "Asked about custom chai & sandwich platters"]
     ];
 
     let xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
@@ -603,7 +603,7 @@ export default function EnquiriesPage() {
                       <th>Client Name</th>
                       <th>Mobile</th>
                       <th>Email</th>
-                      <th>Service Interested</th>
+                      <th>Item Interested</th>
                       <th>Priority</th>
                       <th>Status</th>
                       <th>Actions</th>
@@ -786,7 +786,7 @@ export default function EnquiriesPage() {
 
                 {/* Service * */}
                 <div style={{ gridColumn: "span 2" }}>
-                  <label className="eq-label">Service *</label>
+                  <label className="eq-label">Menu Item *</label>
                   <CustomDropdown 
                     className="eq-input"
                     required

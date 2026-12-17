@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Clock3, Download, FileText, Gift, ScissorsLineDashed, TicketPercent, Trash2, X, FlaskConical, Plus, Printer } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3, Download, FileText, Gift, Split, TicketPercent, Trash2, X, FlaskConical, Plus, Printer } from "lucide-react";
 import { api } from "../../api/client";
 import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
@@ -173,7 +173,7 @@ export default function PosDashboardPage() {
   const [posSettings, setPosSettings] = useState(null);
 
   const [posTab, setPosTab] = useState("billing");
-  const [posGender, setPosGender] = useState("FEMALE");
+  const [posGender] = useState("ALL");
   const [serviceCategoryFilter, setServiceCategoryFilter] = useState("");
   const [serviceSearch, setServiceSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
@@ -1122,14 +1122,9 @@ export default function PosDashboardPage() {
               {/* TOP BAR */}
               <div className="pos-topbar" style={{ padding: "12px 20px" }}>
                 <div className="pos-topbar-left">
-                  <div className="pos-gender-toggles">
-                    <button className={`pos-gender-btn ${posGender === "ALL" ? "active" : ""}`} onClick={() => setPosGender("ALL")}>All</button>
-                    <button className={`pos-gender-btn ${posGender === "FEMALE" ? "active" : ""}`} onClick={() => setPosGender("FEMALE")}>Female</button>
-                    <button className={`pos-gender-btn ${posGender === "MALE" ? "active" : ""}`} onClick={() => setPosGender("MALE")}>Male</button>
-                  </div>
                   <div className="pos-search-wrapper">
                     <input
-                      placeholder={posTab === "billing" ? "Search Service" : "Search Product"}
+                      placeholder={posTab === "billing" ? "Search Menu Item" : "Search Product"}
                       value={posTab === "billing" ? serviceSearch : productSearch}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -1141,7 +1136,7 @@ export default function PosDashboardPage() {
                   </div>
                 </div>
                 <div className="pos-topbar-right">
-                  <button className={`pos-top-tab ${posTab === "billing" ? "active" : ""}`} onClick={() => setPosTab("billing")}>Add Service</button>
+                  <button className={`pos-top-tab ${posTab === "billing" ? "active" : ""}`} onClick={() => setPosTab("billing")}>Menu Items</button>
                   <button className={`pos-top-tab ${posTab === "products" ? "active" : ""}`} onClick={() => setPosTab("products")}>Add Product</button>
                   <button className="pos-top-tab" onClick={() => { setPkgModalPkg(null); setPkgDraft({ staffId: "", price: "", validityDays: "", purchaseDate: new Date().toISOString().slice(0, 10), customServices: [], customProducts: [], balance: "", online: "", offline: "", remark: "" }); setShowPkgModal(true); }}>Add Package</button>
                   <button className="pos-top-tab" onClick={() => { setGcModalGc(null); setGcDraft({ staffId: "", price: "", validityDays: "30", purchaseDate: new Date().toISOString().slice(0, 10) }); setShowGcModal(true); }}>Add GiftCard</button>
@@ -1379,7 +1374,7 @@ export default function PosDashboardPage() {
                               <div>{taxAmount.toFixed(0)}</div>
                               <div>{(subTotal + taxAmount).toFixed(0)}</div>
                               <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "nowrap", justifyContent: "flex-end" }}>
-                                <button type="button" title="Split Service" onClick={() => setStatus({ error: "", success: "Split service workflow is reserved for the next pass." })} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--accent, #3b82f6)", padding: "2px" }} disabled={!isEditing}><ScissorsLineDashed size={16} /></button>
+                                <button type="button" title="Split Item" onClick={() => setStatus({ error: "", success: "Split item workflow is reserved for the next pass." })} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--accent, #3b82f6)", padding: "2px" }} disabled={!isEditing}><Split size={16} /></button>
                                 <button type="button" title="Service Reminder" onClick={() => openReminderModal(index)} style={{ background: "transparent", border: "none", cursor: "pointer", color: item.serviceReminder?.date ? "#16a34a" : "#111827", padding: "2px" }} disabled={!isEditing}><Clock3 size={16} /></button>
                                 <button type="button" title="Complimentary" onClick={() => {
                                   if (item.complimentary) {
@@ -1740,9 +1735,9 @@ export default function PosDashboardPage() {
 
                 {/* Add Services Search Bar */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, background: "#f8fafc", padding: "16px", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-                  <label style={{ fontWeight: 700, color: "#334155", fontSize: "0.88rem" }}>Add Services to Package</label>
+                  <label style={{ fontWeight: 700, color: "#334155", fontSize: "0.88rem" }}>Add Menu Items to Combo</label>
                   <div style={{ position: "relative" }}>
-                    <input placeholder="Search Service By Category Or Name..." value={pkgServiceSearch} onChange={e => setPkgServiceSearch(e.target.value)} style={{ width: "100%", padding: "10px 14px", paddingRight: 36, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: "0.9rem", boxSizing: "border-box", outline: "none", transition: "border-color 0.2s" }} onFocus={e => e.target.style.borderColor = "#3b82f6"} onBlur={e => e.target.style.borderColor = "#cbd5e1"} />
+                    <input placeholder="Search Menu Item By Category Or Name..." value={pkgServiceSearch} onChange={e => setPkgServiceSearch(e.target.value)} style={{ width: "100%", padding: "10px 14px", paddingRight: 36, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: "0.9rem", boxSizing: "border-box", outline: "none", transition: "border-color 0.2s" }} onFocus={e => e.target.style.borderColor = "#3b82f6"} onBlur={e => e.target.style.borderColor = "#cbd5e1"} />
                     <span style={{ position: "absolute", right: 12, top: 10, color: "#94a3b8", fontWeight: 700 }}>🔍</span>
                     {pkgServiceSearch.trim() && (
                       <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, maxHeight: 200, overflowY: "auto", marginTop: 6, zIndex: 20, boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }}>
@@ -1759,7 +1754,7 @@ export default function PosDashboardPage() {
                 {/* Totals */}
                 <div className="pos-modal-pkg-totals">
                   <div style={{ flex: 1 }}>
-                    <div style={{ color: "#475569", fontWeight: 600, fontSize: "0.8rem", textTransform: "uppercase", marginBottom: 2 }}>Total Service Value</div>
+                    <div style={{ color: "#475569", fontWeight: 600, fontSize: "0.8rem", textTransform: "uppercase", marginBottom: 2 }}>Total Menu Value</div>
                     <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "1.15rem" }}>{formatMoney(pkgDraft.customServices.reduce((acc, s) => acc + (Number(s.price || 0) * Number(s.qty || 1)), 0))}</div>
                   </div>
                   <div style={{ flex: 1, borderLeft: "2px solid #cbd5e1", paddingLeft: 24 }}>
@@ -1856,7 +1851,7 @@ export default function PosDashboardPage() {
                 {/* Services List exactly like screenshot */}
                 {memDraft.customServices.length > 0 && (
                   <>
-                    <div style={{ fontWeight: 600, color: "#64748b", fontSize: "0.9rem", marginBottom: 4 }}>Selected services</div>
+                    <div style={{ fontWeight: 600, color: "#64748b", fontSize: "0.9rem", marginBottom: 4 }}>Selected menu items</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {memDraft.customServices.map((svc, idx) => (
                         <div key={idx} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" }}>
@@ -1948,7 +1943,7 @@ export default function PosDashboardPage() {
                       <div style={{ fontSize: "0.85rem", color: "#64748b" }}>Valid Till: {cp.endsAt ? new Date(cp.endsAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "N/A"}</div>
                     </div>
                     <div style={{ padding: "8px 16px" }}>
-                      <div style={{ fontWeight: 600, color: "#334155", marginBottom: 8 }}>Services:</div>
+                      <div style={{ fontWeight: 600, color: "#334155", marginBottom: 8 }}>Menu Items:</div>
                       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
                         <thead>
                           <tr style={{ borderBottom: "1px solid #e2e8f0" }}>

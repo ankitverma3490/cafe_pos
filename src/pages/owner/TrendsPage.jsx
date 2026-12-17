@@ -6,7 +6,7 @@ import {
 import { api } from "../../api/client";
 import { useBranch } from "../../context/BranchContext";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
-import { IndianRupee, Scissors, Package, Droplet, TrendingUp, FileText, Users, Star, BarChart2, Trophy, Loader2 } from "lucide-react";
+import { IndianRupee, Coffee, ShoppingBag, TrendingUp, Users, Star, BarChart2, Trophy, Loader2 } from "lucide-react";
 
 /* ── constants ─────────────────────────────────── */
 const TIME_RANGES = ["1D", "7D", "14D", "1M", "2M", "YTD", "1Y"];
@@ -24,9 +24,9 @@ const PALETTE = {
 };
 const FILTERS = [
   { key: "overall", label: "Overall", icon: TrendingUp },
-  { key: "service", label: "Service",  icon: Scissors },
-  { key: "product", label: "Product",  icon: Droplet },
-  { key: "stylist", label: "Stylist",  icon: Users },
+  { key: "service", label: "Menu Items", icon: Coffee },
+  { key: "product", label: "Products", icon: ShoppingBag },
+  { key: "stylist", label: "Staff", icon: Users },
 ];
 
 /* ── helpers ───────────────────────────────────── */
@@ -221,7 +221,7 @@ export default function TrendsPage() {
             Trends & Analytics
           </h1>
           <p style={{ color: "#64748b", margin: 0, fontSize: 14 }}>
-            Revenue performance, service trends, and business insights at a glance.
+            Revenue performance, menu item trends, and cafe insights at a glance.
           </p>
         </div>
         {/* time range pills */}
@@ -246,10 +246,10 @@ export default function TrendsPage() {
 
       {/* ── STAT CARDS ── */}
       <div className="stat-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 28 }}>
-        <StatCard label="Total Revenue"  value={totalRevenue} color="#6366f1" icon={IndianRupee} sub={`${summary.totalInvoices || 0} invoices`} moneyFormatter={formatMoney} />
-        <StatCard label="Services"       value={serviceRev}   color="#3b82f6" icon={Scissors}    sub={`${totalRevenue ? Math.round(serviceRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
-        <StatCard label="Products"       value={productRev}   color="#10b981" icon={Droplet}     sub={`${totalRevenue ? Math.round(productRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
-        <StatCard label="Avg Bill Value" value={summary.avgBillValue || 0} color="#f59e0b" icon={Star} sub="per invoice" moneyFormatter={formatMoney} />
+        <StatCard label="Total Revenue"  value={totalRevenue} color="#6366f1" icon={IndianRupee} sub={`${summary.totalInvoices || 0} bills`} moneyFormatter={formatMoney} />
+        <StatCard label="Menu Items"     value={serviceRev}   color="#3b82f6" icon={Coffee}      sub={`${totalRevenue ? Math.round(serviceRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
+        <StatCard label="Products"       value={productRev}   color="#10b981" icon={ShoppingBag} sub={`${totalRevenue ? Math.round(productRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
+        <StatCard label="Avg Bill Value" value={summary.avgBillValue || 0} color="#f59e0b" icon={Star} sub="per bill" moneyFormatter={formatMoney} />
       </div>
 
       {/* ── CHARTS ROW ── */}
@@ -258,15 +258,15 @@ export default function TrendsPage() {
         <div className="chart-card">
           <p className="chart-card-title">
             {activeFilter === "overall" ? "Revenue Split" :
-             activeFilter === "service" ? "Service Revenue" :
+             activeFilter === "service" ? "Menu Item Revenue" :
              activeFilter === "product" ? "Product Revenue" :
-             activeFilter === "stylist" ? "Stylist Revenue" : "Revenue Split"}
+             activeFilter === "stylist" ? "Staff Revenue" : "Revenue Split"}
           </p>
           <p className="chart-card-sub">
             {activeFilter === "overall" ? "Breakdown by category" :
-             activeFilter === "service" ? "Service-only sales" :
-             activeFilter === "product" ? "Product-only sales" :
-             activeFilter === "stylist" ? "Top stylists by revenue" : "Breakdown by category"}
+             activeFilter === "service" ? "Menu item sales" :
+             activeFilter === "product" ? "Product & retail sales" :
+             activeFilter === "stylist" ? "Top staff by revenue" : "Breakdown by category"}
           </p>
           {loading ? (
             <div style={{ height: 280, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -295,9 +295,9 @@ export default function TrendsPage() {
             <div>
               <p className="chart-card-title" style={{ margin: 0 }}>
                 {activeFilter === "overall" ? "Revenue Trend" :
-                 activeFilter === "service" ? "Service Revenue Trend" :
+                 activeFilter === "service" ? "Menu Item Revenue Trend" :
                  activeFilter === "product" ? "Product Revenue Trend" :
-                 activeFilter === "stylist" ? "Stylist Revenue Trend" : "Revenue Trend"}
+                 activeFilter === "stylist" ? "Staff Revenue Trend" : "Revenue Trend"}
               </p>
               <p className="chart-card-sub" style={{ margin: "2px 0 0" }}>Over-time performance</p>
             </div>
@@ -330,10 +330,10 @@ export default function TrendsPage() {
                 <Tooltip content={<CustomTooltip moneyFormatter={formatMoney} />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
                 <Area type="monotone" dataKey="total"   stroke={PALETTE.total}   strokeWidth={2.5} fill="url(#gradTotal)"   dot={false} name="Total" />
-                <Area type="monotone" dataKey="service" stroke={PALETTE.service} strokeWidth={2}   fill="url(#gradService)" dot={false} name="Service" />
-                <Line type="monotone" dataKey="product"    stroke={PALETTE.product}    strokeWidth={1.5} dot={false} name="Product" />
-                <Line type="monotone" dataKey="package"    stroke={PALETTE.package}    strokeWidth={1.5} dot={false} name="Package" />
-                <Line type="monotone" dataKey="membership" stroke={PALETTE.membership} strokeWidth={1.5} dot={false} name="Membership" />
+                <Area type="monotone" dataKey="service" stroke={PALETTE.service} strokeWidth={2}   fill="url(#gradService)" dot={false} name="Menu Items" />
+                <Line type="monotone" dataKey="product"    stroke={PALETTE.product}    strokeWidth={1.5} dot={false} name="Products" />
+                <Line type="monotone" dataKey="package"    stroke={PALETTE.package}    strokeWidth={1.5} dot={false} name="Combos" />
+                <Line type="monotone" dataKey="membership" stroke={PALETTE.membership} strokeWidth={1.5} dot={false} name="Memberships" />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -346,26 +346,26 @@ export default function TrendsPage() {
         <div className="chart-card">
           <p className="chart-card-title">
             {activeFilter === "overall" ? "Revenue Breakdown" :
-             activeFilter === "service" ? "Service Performance" :
+             activeFilter === "service" ? "Menu Item Performance" :
              activeFilter === "product" ? "Product Performance" :
-             activeFilter === "stylist" ? "Stylist Performance" : "Revenue Breakdown"}
+             activeFilter === "stylist" ? "Staff Performance" : "Revenue Breakdown"}
           </p>
           <p className="chart-card-sub">
             {activeFilter === "overall" ? "Category share of total" :
-             activeFilter === "service" ? "Service-only breakdown" :
+             activeFilter === "service" ? "Menu item breakdown" :
              activeFilter === "product" ? "Product-only breakdown" :
-             activeFilter === "stylist" ? "Stylist revenue share" : "Category share of total"}
+             activeFilter === "stylist" ? "Staff revenue share" : "Category share of total"}
           </p>
           {activeFilter === "overall" ? [
-            { label: "Services",    value: serviceRev,  color: PALETTE.service },
+            { label: "Menu Items",  value: serviceRev,  color: PALETTE.service },
             { label: "Products",    value: productRev,  color: PALETTE.product },
-            { label: "Packages",    value: packageRev,  color: PALETTE.package },
+            { label: "Combos",      value: packageRev,  color: PALETTE.package },
             { label: "Memberships", value: revenueBar.find((r) => r.name === "Membership")?.value || 0, color: PALETTE.membership },
             { label: "Gift Cards",  value: revenueBar.find((r) => r.name === "Gift Card")?.value  || 0, color: PALETTE.giftCard },
           ].map((item) => (
             <ProgressBar key={item.label} {...item} max={totalRevenue} moneyFormatter={formatMoney} />
           )) : activeFilter === "service" ? [
-            { label: "Service Sales", value: serviceRev, color: PALETTE.service }
+            { label: "Menu Item Sales", value: serviceRev, color: PALETTE.service }
           ].map((item) => (
             <ProgressBar key={item.label} {...item} max={totalRevenue} moneyFormatter={formatMoney} />
           )) : activeFilter === "product" ? [
@@ -383,14 +383,14 @@ export default function TrendsPage() {
           )}
         </div>
 
-        {/* Top Services */}
+        {/* Top Menu Items */}
         <div className="chart-card">
-          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Trophy size={15} color="#f59e0b" /> Top Services</p>
+          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Trophy size={15} color="#f59e0b" /> Top Menu Items</p>
           <p className="chart-card-sub">By revenue earned</p>
           {topServices.length === 0 ? (
             <div style={{ textAlign: "center", color: "#cbd5e1", paddingTop: 32 }}>
-              <Scissors size={32} style={{ marginBottom: 8 }} />
-              <div style={{ fontSize: 13 }}>No service data yet</div>
+              <Coffee size={32} style={{ marginBottom: 8 }} />
+              <div style={{ fontSize: 13 }}>No menu item data yet</div>
             </div>
           ) : topServices.map((s, i) => (
             <RankRow key={s.name} rank={i + 1} name={s.name} revenue={s.revenue} moneyFormatter={formatMoney} />
@@ -399,7 +399,7 @@ export default function TrendsPage() {
 
         {/* Top Staff */}
         <div className="chart-card">
-          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Star size={15} color="#f59e0b" /> Top Stylists</p>
+          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Star size={15} color="#f59e0b" /> Top Staff</p>
           <p className="chart-card-sub">By revenue generated</p>
           {topStaff.length === 0 ? (
             <div style={{ textAlign: "center", color: "#cbd5e1", paddingTop: 32 }}>

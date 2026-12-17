@@ -1562,7 +1562,7 @@ export default function InventoryPage() {
                 {status.error && <div style={{ color: '#ef4444', padding: 12, background: '#fef2f2', borderRadius: 8, fontSize: '0.9rem' }}>{status.error}</div>}
                 <div className="sp-group">
                   <label className="sp-label">Product Name</label>
-                  <input className="sp-input" required value={productForm.name} onChange={e => setProductForm({ ...productForm, name: e.target.value })} placeholder="E.g., L'Oreal Shampoo" />
+                  <input className="sp-input" required value={productForm.name} onChange={e => setProductForm({ ...productForm, name: e.target.value })} placeholder="E.g., Assam Tea Leaves 500g" />
                 </div>
                 <div className="sp-group">
                   <label className="sp-label">Type</label>
@@ -1677,7 +1677,7 @@ export default function InventoryPage() {
                 {status.error && <div style={{ color: '#ef4444', padding: 12, background: '#fef2f2', borderRadius: 8, fontSize: '0.9rem' }}>{status.error}</div>}
                 <div className="sp-group">
                   <label className="sp-label">Category Name</label>
-                  <input className="sp-input" required value={categoryForm.name} onChange={e => setCategoryForm({ ...categoryForm, name: e.target.value })} placeholder="E.g., Hair Care" />
+                  <input className="sp-input" required value={categoryForm.name} onChange={e => setCategoryForm({ ...categoryForm, name: e.target.value })} placeholder="E.g., Tea & Coffee Supplies" />
                 </div>
                 <div className="sp-group">
                   <label className="sp-label">Description</label>

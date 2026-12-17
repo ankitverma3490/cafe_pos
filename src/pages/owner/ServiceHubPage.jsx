@@ -520,7 +520,7 @@ export default function ServiceHubPage() {
               <div className="hub-form-row">
                 <div className="hub-form-group" style={{ flex: 2 }}>
                   <label>Name *</label>
-                  <input type="text" className="hub-input" value={srvForm.name} onChange={e => setSrvForm({...srvForm, name: e.target.value})} placeholder="Haircut, Beard Trim..." />
+                  <input type="text" className="hub-input" value={srvForm.name} onChange={e => setSrvForm({...srvForm, name: e.target.value})} placeholder="Masala Chai, Cold Coffee, Sandwich..." />
                 </div>
                 <div className="hub-form-group" style={{ flex: 1, display: "flex", alignItems: "end", paddingBottom: 6 }}>
                   <ToggleSwitch label="Active Service" checked={srvForm.isActive} onChange={e => setSrvForm({...srvForm, isActive: e.target.checked})} color="#10b981" />

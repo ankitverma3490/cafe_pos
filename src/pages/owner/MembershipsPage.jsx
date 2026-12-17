@@ -652,7 +652,7 @@ export default function MembershipsPage() {
                   <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Package name</label>
                   <input 
                     type="text" 
-                    placeholder="e.g. Bridal Package" 
+                    placeholder="e.g. Chai & Snacks Combo" 
                     value={packageForm.name} 
                     onChange={(e) => setPackageForm({ ...packageForm, name: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}

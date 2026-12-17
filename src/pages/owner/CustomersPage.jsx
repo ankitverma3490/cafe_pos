@@ -908,14 +908,14 @@ export default function CustomersPage() {
     ];
 
     const sampleRows = [
-      ["92397146866", "Sadia Iqbal", "Female", "sadia.iqbal@example.com", "1995-04-12", "2020-11-20", "2026-03-18", "3", "4500", "1500", "1", "150", "SADIA6866", "0", "0", "0", "0", "Walk-in", "", "Prefers organic hair spa products", "Regular; VIP"],
-      ["92394424948", "Hamza Shah", "Male", "hamza.shah@example.com", "1990-08-25", "", "2026-03-15", "5", "12500", "2500", "2", "350", "HAMZA4948", "500", "0", "1", "1", "Instagram", "", "Beard grooming and hair cut regular", "Member; Premium"],
-      ["92320032700", "Zoya Malik", "Female", "zoya.malik@example.com", "1998-01-30", "", "2026-03-10", "8", "22000", "2750", "4", "600", "ZOYA2700", "1000", "0", "1", "2", "Referral", "", "Allergic to ammonia hair dye", "Gold Member; High Value"],
-      ["92330292304", "Fahad Raza", "Male", "fahad.raza@example.com", "1988-12-05", "2016-01-15", "2026-02-28", "1", "1800", "1800", "0", "50", "FAHAD2304", "0", "200", "0", "0", "Google Search", "", "Evening appointments only", "New Customer"],
-      ["92316918941", "Nida Hussain", "Female", "nida.h@example.com", "1993-07-19", "", "2026-03-01", "2", "3200", "1600", "1", "100", "NIDA8941", "0", "0", "0", "0", "Walk-in", "", "Prefers weekend slots", "Regular"],
-      ["92355747179", "Kamran Ali", "Male", "kamran.ali@example.com", "1991-09-14", "2019-04-05", "2026-03-12", "4", "8900", "2225", "0", "220", "KAMRAN7179", "0", "0", "0", "1", "Facebook", "", "Skin treatment routine", "Regular; Package Holder"],
-      ["92358594452", "Hira Smith", "Female", "hira.smith@example.com", "1996-03-22", "", "2026-03-16", "6", "15400", "2566", "3", "450", "HIRA4452", "0", "0", "1", "0", "Referral", "", "Prefers Senior Stylist", "VIP; Platinum"],
-      ["92329807676", "Ibrahim Ahmed", "Male", "ibrahim.ahmed@example.com", "1985-11-11", "2012-12-12", "2026-03-05", "2", "4000", "2000", "0", "80", "IBRAHIM7676", "0", "0", "0", "0", "Walk-in", "", "Monthly haircut", "Regular"]
+      ["9876543210", "Priya Sharma", "Female", "priya.sharma@example.com", "1995-04-12", "2020-11-20", "2026-03-18", "3", "1500", "500", "1", "150", "PRIYA3210", "0", "0", "0", "0", "Walk-in", "", "Prefers less sugar masala chai", "Regular; VIP"],
+      ["9812345678", "Rohan Verma", "Male", "rohan.verma@example.com", "1990-08-25", "", "2026-03-15", "5", "2500", "500", "2", "350", "ROHAN5678", "500", "0", "1", "1", "Instagram", "", "Regular cold coffee and sandwich order", "Member; Premium"],
+      ["9820032700", "Ananya Patel", "Female", "ananya.patel@example.com", "1998-01-30", "", "2026-03-10", "8", "4200", "525", "4", "600", "ANANYA2700", "1000", "0", "1", "2", "Referral", "", "Prefers oat milk latte", "Gold Member; High Value"],
+      ["9830292304", "Arjun Mehta", "Male", "arjun.mehta@example.com", "1988-12-05", "2016-01-15", "2026-02-28", "1", "600", "600", "0", "50", "ARJUN2304", "0", "200", "0", "0", "Google Search", "", "Evening dine-in regular", "New Customer"],
+      ["9816918941", "Neha Joshi", "Female", "neha.j@example.com", "1993-07-19", "", "2026-03-01", "2", "1200", "600", "1", "100", "NEHA8941", "0", "0", "0", "0", "Walk-in", "", "Weekend chai & snacks group", "Regular"],
+      ["9855747179", "Kabir Singh", "Male", "kabir.singh@example.com", "1991-09-14", "2019-04-05", "2026-03-12", "4", "1900", "475", "0", "220", "KABIR7179", "0", "0", "0", "1", "Facebook", "", "Orders office snack combos", "Regular; Combo Holder"],
+      ["9858594452", "Simran Kaur", "Female", "simran.kaur@example.com", "1996-03-22", "", "2026-03-16", "6", "3400", "566", "3", "450", "SIMRAN4452", "0", "0", "1", "0", "Referral", "", "Prefers outdoor seating", "VIP; Platinum"],
+      ["9829807676", "Vikram Rao", "Male", "vikram.rao@example.com", "1985-11-11", "2012-12-12", "2026-03-05", "2", "800", "400", "0", "80", "VIKRAM7676", "0", "0", "0", "0", "Walk-in", "", "Daily morning adrak chai", "Regular"]
     ];
 
     let xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';

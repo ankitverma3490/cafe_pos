@@ -42,7 +42,7 @@ export default function ServicesPage() {
   const [status, setStatus] = useState({ error: "", success: "", loading: true });
   const [imageUploading, setImageUploading] = useState(false);
 
-  const title = useMemo(() => (editingId ? "Update Service" : "Add Service"), [editingId]);
+  const title = useMemo(() => (editingId ? "Update Menu Item" : "Add Menu Item"), [editingId]);
 
   const load = async (branchId = selectedBranchId) => {
     const [servicesResponse, catsResponse] = await Promise.all([
@@ -84,15 +84,15 @@ export default function ServicesPage() {
     try {
       if (editingId) {
         await api.patch(`/owner/menu-items/${editingId}`, payload);
-        setStatus({ error: "", success: "Service updated." });
+        setStatus({ error: "", success: "Menu item updated." });
       } else {
         await api.post("/owner/menu-items", payload);
-        setStatus({ error: "", success: "Service added." });
+        setStatus({ error: "", success: "Menu item added." });
       }
       resetForm();
       await load(selectedBranchId);
     } catch (error) {
-      setStatus({ error: formatApiError(error, "Could not save service"), success: "" });
+      setStatus({ error: formatApiError(error, "Could not save menu item"), success: "" });
     }
   };
 
@@ -146,8 +146,8 @@ export default function ServicesPage() {
     <div className="page-shell">
       <div className="item-head" style={{ marginBottom: 18 }}>
         <div>
-          <h2>Services</h2>
-          <p className="muted">Services stay branch-aware so POS, invoices, and reports always use the right active catalog.</p>
+          <h2>Menu Items</h2>
+          <p className="muted">Menu items stay branch-aware so POS, bills, and reports always use the right active menu.</p>
         </div>
       </div>
 
@@ -158,20 +158,20 @@ export default function ServicesPage() {
             <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 16, marginBottom: 8 }}>
               <div style={{ width: 80, height: 80, borderRadius: 8, background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", border: "1px dashed #cbd5e1" }}>
                 {form.imageUrl ? (
-                  <img src={form.imageUrl} alt="Service" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img src={form.imageUrl} alt="Menu item" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
-                  <span style={{ fontSize: 24 }}>✂️</span>
+                  <span style={{ fontSize: 24 }}>☕</span>
                 )}
               </div>
               <div>
                 <label className="secondary-button" style={{ display: "inline-block", cursor: "pointer" }}>
-                  {imageUploading ? "Uploading..." : "Upload Service Image *"}
+                  {imageUploading ? "Uploading..." : "Upload Item Image *"}
                   <input type="file" accept="image/*" onChange={handleImageUpload} disabled={imageUploading} hidden />
                 </label>
                 <p style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>Required. Max 5MB.</p>
               </div>
             </div>
-            <input placeholder="Service name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+            <input placeholder="Menu item name (e.g. Masala Chai, Cappuccino)" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
             <input type="number" min="0" placeholder="Price" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
             <CustomDropdown value={form.durationMin} onChange={(event) => setForm({ ...form, durationMin: event.target.value })}>
               {DURATION_OPTIONS.map((option) => (
@@ -202,7 +202,7 @@ export default function ServicesPage() {
               <label className="badge" style={{ gap: 8 }}><input type="checkbox" checked={form.isPopular} onChange={(event) => setForm({ ...form, isPopular: event.target.checked })} />Popular</label>
             </div>
             <div className="form-actions" style={{ gridColumn: "1 / -1" }}>
-              <button>{editingId ? "Save Service" : "Create Service"}</button>
+              <button>{editingId ? "Save Menu Item" : "Create Menu Item"}</button>
               {editingId && <button type="button" className="secondary-button" onClick={resetForm}>Cancel Edit</button>}
             </div>
           </form>
@@ -214,7 +214,7 @@ export default function ServicesPage() {
           <h3>Catalog Summary</h3>
           <div className="stats-grid">
             <div className="stat-card">
-              <div className="stat-label">Visible Services</div>
+              <div className="stat-label">Visible Menu Items</div>
               <div className="stat-value">{rows.length}</div>
             </div>
             <div className="stat-card">
@@ -227,8 +227,8 @@ export default function ServicesPage() {
 
       {status.loading ? (
         <PageLoader
-          title="Loading service catalog"
-          message="Refreshing branch-aware services, pricing, duration, and booking visibility controls."
+          title="Loading menu catalog"
+          message="Refreshing branch-aware menu items, pricing, prep time, and online order settings."
         />
       ) : null}
 
@@ -242,10 +242,10 @@ export default function ServicesPage() {
                 )}
                 <div>
                   <strong>{service.name}</strong>
-                <div className="item-meta">Price {String(service.price)} | Duration {service.durationMin} min | Tax {String(service.taxRate || 0)}%</div>
+                <div className="item-meta">Price {String(service.price)} | Prep {service.durationMin} min | Tax {String(service.taxRate || 0)}%</div>
                 <div className="item-meta">{service.branch?.name || "Available across branches"}</div>
                 <div className="item-meta">Category: {service.category?.name || "Uncategorized"}</div>
-                <div className="item-meta">Commission {String(service.commissionPct || 0)}% | Booking {service.onlineBookingEnabled ? "Enabled" : "Disabled"}</div>
+                <div className="item-meta">Online Order {service.onlineBookingEnabled ? "Enabled" : "Disabled"}</div>
                 <div className="item-meta">{service.description || "No description added"}</div>
               </div>
               <div className="inline-actions">
@@ -261,8 +261,8 @@ export default function ServicesPage() {
         ))}
         {!status.loading && !rows.length && (
           <EmptyState
-            title="No services found"
-            message="No service entries match the selected branch scope right now."
+            title="No menu items found"
+            message="No menu items match the selected branch scope right now."
           />
         )}
       </div>

@@ -87,7 +87,7 @@ const defaultAdvancedSettings = {
     otpValidationOnRegistration: false,
     deliveryDisclaimer: "",
     pickupDisclaimer: "",
-    serviceListHeading: "Our Services",
+    serviceListHeading: "Our Menu",
     productListHeading: "Products For Sale",
     currency: "INR"
   },
@@ -250,7 +250,7 @@ const defaultAdvancedSettings = {
     termsAndConditions: ""
   },
   pnlCategories: [
-    { id: makeId("pnl"), name: "Service Revenue", type: "Income", active: true }
+    { id: makeId("pnl"), name: "Menu Item Revenue", type: "Income", active: true }
   ],
   pnlIncomeTaxes: [
     { id: makeId("taxbucket"), slabFrom: 0, slabTo: 100000, rate: 18, active: true }
@@ -1900,7 +1900,7 @@ export default function SettingsPage() {
 
     return (
       <>
-        <SectionHeader title="Tax Mapping" description="Define named tax mappings for billing, services, packages, and reporting labels." badges={["Tax label: " + form.taxLabel, taxRows.length + " tax rows", inclusiveTax ? "Inclusive" : "Exclusive"]} />
+        <SectionHeader title="Tax Mapping" description="Define named tax mappings for billing, menu items, combos, and reporting labels." badges={["Tax label: " + form.taxLabel, taxRows.length + " tax rows", inclusiveTax ? "Inclusive" : "Exclusive"]} />
 
         <div className="shift-layout-grid">
           {/* LEFT PANEL — Tax List */}
@@ -1987,7 +1987,7 @@ export default function SettingsPage() {
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ fontWeight: 600, fontSize: 13, color: "#334155", marginBottom: 12 }}>Applicable For</div>
                   <div style={{ display: "flex", gap: 24, flexWrap: "wrap", padding: "16px", background: "#f8fafc", borderRadius: 12, border: "1px solid #e2e8f0" }}>
-                    {[{ key: "SERVICE", label: "Service" }, { key: "PRODUCT", label: "Product" }, { key: "MEMBERSHIP", label: "Membership" }, { key: "PACKAGE", label: "Packages" }].map(({ key, label }) => (
+                    {[{ key: "SERVICE", label: "Menu Item" }, { key: "PRODUCT", label: "Product" }, { key: "MEMBERSHIP", label: "Membership" }, { key: "PACKAGE", label: "Combos" }].map(({ key, label }) => (
                       <ToggleSwitch
                         key={key}
                         checked={(draftTax?.applicableFor ?? (typeof editing.applicableFor === "string" ? editing.applicableFor.split(",") : (editing.applicableFor || []))).includes(key)}
@@ -2050,7 +2050,7 @@ export default function SettingsPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 600, color: "#334155", cursor: "pointer" }}>
               <input type="checkbox" checked={loyalty.earnIndividually} onChange={(e) => u({ earnIndividually: e.target.checked })} style={{ width: 18, height: 18, accentColor: "var(--accent, #3b82f6)", cursor: "pointer" }} />
-              Earn Loyalty on Service, Product and Package Individually
+              Earn Loyalty on Menu Items, Products and Combos Individually
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 600, color: "#334155", cursor: "pointer" }}>
               <input type="checkbox" checked={loyalty.skipEarnOnRedemption} onChange={(e) => u({ skipEarnOnRedemption: e.target.checked })} style={{ width: 18, height: 18, accentColor: "var(--accent, #3b82f6)", cursor: "pointer" }} />
@@ -2058,7 +2058,7 @@ export default function SettingsPage() {
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, fontWeight: 600, color: "#334155", cursor: "pointer" }}>
               <input type="checkbox" checked={loyalty.earnOnMembershipApplied} onChange={(e) => u({ earnOnMembershipApplied: e.target.checked })} style={{ width: 18, height: 18, accentColor: "var(--accent, #3b82f6)", cursor: "pointer" }} />
-              Earn Loyalty on Service, Product when Percentage Membership is Applied
+              Earn Loyalty on Menu Items and Products when Percentage Membership is Applied
             </label>
           </div>
         </div>
@@ -2067,7 +2067,7 @@ export default function SettingsPage() {
           {loyalty.earnIndividually ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
               {[
-                { key: "service", title: "Service Loyalty Earning", data: loyalty.serviceEarning, updater: uService },
+                { key: "service", title: "Menu Item Loyalty Earning", data: loyalty.serviceEarning, updater: uService },
                 { key: "product", title: "Product Loyalty Earning", data: loyalty.productEarning, updater: uProduct },
                 { key: "package", title: "Package Loyalty Earning", data: loyalty.packageEarning, updater: uPackage }
               ].map((item) => (
@@ -2119,14 +2119,14 @@ export default function SettingsPage() {
 
         <div className="settings-panel-card" style={{ marginBottom: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-            <h3 style={{ margin: 0, border: "none", padding: 0, fontSize: 16, color: "#94a3b8" }}>Redeem Loyalty on Service, Product and Package Individually</h3>
+            <h3 style={{ margin: 0, border: "none", padding: 0, fontSize: 16, color: "#94a3b8" }}>Redeem Loyalty on Menu Items, Products and Combos Individually</h3>
             <input type="checkbox" checked={loyalty.redeemIndividually} onChange={(e) => u({ redeemIndividually: e.target.checked })} style={{ width: 18, height: 18, accentColor: "var(--accent, #3b82f6)", cursor: "pointer" }} />
           </div>
 
           {loyalty.redeemIndividually ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
               <div key="service">
-                <div style={{ fontWeight: 600, fontSize: 13, color: "#334155", marginBottom: 12 }}>Service Redeem Config</div>
+                <div style={{ fontWeight: 600, fontSize: 13, color: "#334155", marginBottom: 12 }}>Menu Item Redeem Config</div>
                 <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ fontSize: 11, color: "#64748b", display: "block", marginBottom: 4 }}>Points</label>
@@ -2377,7 +2377,7 @@ export default function SettingsPage() {
           { key: "appointmentReminderBeforeHours", label: "Appointment Reminder beforehours" },
           { key: "appointmentInvoiceLink", label: "Appointment Invoice link" },
           { key: "appointmentFeedbackLink", label: "Appointment Feedback link" },
-          { key: "smsForServiceReminder", label: "SMS for service reminder" },
+          { key: "smsForServiceReminder", label: "SMS for reorder reminder" },
           { key: "combineFeedbackAndInvoiceSms", label: "Combine feedback and invoice sms" },
           { key: "messageForAppointments", label: "Message for appointments (Keep this default ON for sending any appointment related message)" },
           { key: "appointmentRescheduledToCustomer", label: "Appointment Resheduled Message to Customer" },
@@ -2827,7 +2827,7 @@ export default function SettingsPage() {
                     <option value="HIGH_SPENDERS">High spenders</option>
                     <option value="MEMBERSHIP_CUSTOMERS">Membership customers</option>
                     <option value="PACKAGE_CUSTOMERS">Package customers</option>
-                    <option value="SERVICE_BASED_CUSTOMERS">Service-based customers</option>
+                    <option value="SERVICE_BASED_CUSTOMERS">Menu-item-based customers</option>
                   </CustomDropdown>
                 </label>
                 {(segment.filterType || "ALL_CUSTOMERS") === "SERVICE_BASED_CUSTOMERS" ? (
@@ -3115,7 +3115,7 @@ export default function SettingsPage() {
             <div className="settings-form-grid">
               <label className="settings-input-group">
                 <span className="muted">Name</span>
-                <input value={designationDraft.name} onChange={(e) => setDesignationDraft({ ...designationDraft, name: e.target.value })} placeholder="e.g. Senior Stylist" />
+                <input value={designationDraft.name} onChange={(e) => setDesignationDraft({ ...designationDraft, name: e.target.value })} placeholder="e.g. Head Barista" />
               </label>
               <label className="settings-input-group">
                 <span className="muted">Description</span>

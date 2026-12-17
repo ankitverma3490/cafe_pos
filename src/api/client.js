@@ -1,7 +1,7 @@
 import axios from "axios";
 import { normalizePhoneFields, validatePhoneFields } from "../utils/phone";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "https://resparkbackend-production-ba7b.up.railway.app/api/v1";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
 
 export const api = axios.create({ baseURL: API_BASE });
 

@@ -625,7 +625,7 @@ export default function UsersPage() {
         </div>
       )}
       {status.loading ? (
-        <PageLoader title="Loading staff workspace" message="Pulling users, saved roles, branches, and services into one permission-controlled workspace." />
+        <PageLoader title="Loading staff workspace" message="Pulling staff, saved roles, branches, and menu items into one permission-controlled workspace." />
       ) : null}
 
       <div className={`hub-container ${isMobileDetailView ? "has-selection" : ""}`} style={{ flex: 1, minHeight: 0, display: "flex" }}>
@@ -754,7 +754,7 @@ export default function UsersPage() {
                    <div style={{ background: 'white', padding: 20, borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.02)' }}>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                        <div style={{ background: '#fef2f2', padding: 6, borderRadius: 8, color: '#dc2626' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></div>
-                       <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#64748b', fontWeight: 700, letterSpacing: '0.05em' }}>Services</div>
+                       <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#64748b', fontWeight: 700, letterSpacing: '0.05em' }}>Menu Items</div>
                      </div>
                      <div style={{ fontSize: 18, fontWeight: 700, color: '#0f172a' }}>{selectedRow.serviceAssignments?.length || 0} Assigned</div>
                      <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>{selectedRow.showInCatalog ? "Visible in catalog" : "Hidden from catalog"}</div>
@@ -844,7 +844,7 @@ export default function UsersPage() {
                         </div>
                         <div className="hub-form-group">
                           <label>Role title (Visible designation)</label>
-                          <input type="text" className="hub-input" value={form.roleTitle} onChange={(event) => setForm({ ...form, roleTitle: event.target.value })} placeholder="e.g. Senior Stylist, Floor Manager" />
+                          <input type="text" className="hub-input" value={form.roleTitle} onChange={(event) => setForm({ ...form, roleTitle: event.target.value })} placeholder="e.g. Head Barista, Cafe Manager, Cashier" />
                         </div>
                         <div className="hub-form-group">
                           <label>Branch scope</label>
@@ -1017,7 +1017,7 @@ export default function UsersPage() {
 
                     {/* Services Section */}
                     <div style={{ marginBottom: 32 }}>
-                      <h4 style={{ fontSize: 15, color: '#334155', borderBottom: '1px solid #e2e8f0', paddingBottom: 8, marginBottom: 16 }}>Assigned Services</h4>
+                      <h4 style={{ fontSize: 15, color: '#334155', borderBottom: '1px solid #e2e8f0', paddingBottom: 8, marginBottom: 16 }}>Assigned Menu Items</h4>
                       <div className="staff-chip-grid">
                         {filteredServices.map((service) => (
                           <label key={service.id} className={`staff-service-chip ${form.serviceIds.includes(service.id) ? "selected" : ""}`}>
@@ -1234,7 +1234,7 @@ export default function UsersPage() {
 
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>
                   <label>Role Title (Visible designation)</label>
-                  <input type="text" className="hub-input" value={form.roleTitle} onChange={e => setForm({ ...form, roleTitle: e.target.value })} placeholder="e.g. Senior Stylist, Floor Manager" />
+                  <input type="text" className="hub-input" value={form.roleTitle} onChange={e => setForm({ ...form, roleTitle: e.target.value })} placeholder="e.g. Head Barista, Cafe Manager, Cashier" />
                 </div>
 
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>

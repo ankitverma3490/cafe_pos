@@ -141,7 +141,7 @@ export default function ExpertsPage() {
       <div className="item-head" style={{ marginBottom: 18 }}>
         <div>
           <h2>Experts</h2>
-          <p className="muted">Service experts, stylists, and cafe specialists live here. POS only picks them per service line, while this page manages the team separately.</p>
+          <p className="muted">Baristas, chefs, and cafe staff live here. POS lets you assign them per order line, while this page manages the team separately.</p>
         </div>
       </div>
 
@@ -184,7 +184,7 @@ export default function ExpertsPage() {
             </label>
             <textarea rows="4" value={form.profileNote} placeholder="Specialization, notes, style focus" onChange={(event) => setForm({ ...form, profileNote: event.target.value })} />
             <div>
-              <strong>Assigned services</strong>
+              <strong>Assigned menu items</strong>
               <div className="badge-row" style={{ marginTop: 8 }}>
                 {filteredServices.map((service) => (
                   <label key={service.id} className="badge" style={{ cursor: "pointer" }}>
@@ -192,7 +192,7 @@ export default function ExpertsPage() {
                     {service.name}
                   </label>
                 ))}
-                {!filteredServices.length && <span className="muted">No active services available for the selected branch.</span>}
+                {!filteredServices.length && <span className="muted">No active menu items available for the selected branch.</span>}
               </div>
             </div>
             <div className="form-actions">
@@ -206,16 +206,16 @@ export default function ExpertsPage() {
 
         <div className="panel-card">
           <h3>Expert Guide</h3>
-          <p className="muted">Use this page to map cafe experts to services. POS will only request a staff selection on service rows, never on product rows.</p>
+          <p className="muted">Use this page to map cafe staff to menu items for POS tracking.</p>
           <div className="list-stack" style={{ marginTop: 12 }}>
-            <div className="list-item"><strong>Service assignment</strong><div className="item-meta">Experts show up in service selection for billing and bookings.</div></div>
+            <div className="list-item"><strong>Menu assignment</strong><div className="item-meta">Staff show up in menu item selection for billing and kitchen tracking.</div></div>
             <div className="list-item"><strong>Branch access</strong><div className="item-meta">Lock an expert to one branch or let them float across the cafe.</div></div>
             <div className="list-item"><strong>Catalog visibility</strong><div className="item-meta">Optional public visibility for cafe-facing expert profiles.</div></div>
           </div>
         </div>
       </div>
 
-      {status.loading ? <PageLoader title="Loading experts" message="Preparing staff profiles, branches, and service assignments." /> : null}
+      {status.loading ? <PageLoader title="Loading staff" message="Preparing staff profiles, branches, and menu assignments." /> : null}
 
       <div className="list-stack" style={{ marginTop: 18 }}>
         {rows.map((row) => (
@@ -236,11 +236,11 @@ export default function ExpertsPage() {
             <div className="badge-row">
               <span className="badge">{row.user.isActive ? "Active login" : "Inactive login"}</span>
               <span className="badge">{row.showInCatalog ? "Visible in catalog" : "Hidden from catalog"}</span>
-              {(row.serviceAssignments || []).map((assignment) => <span key={`${row.id}-${assignment.id}`} className="badge">Service: {assignment.service.name}</span>)}
+              {(row.serviceAssignments || []).map((assignment) => <span key={`${row.id}-${assignment.id}`} className="badge">Item: {assignment.service.name}</span>)}
             </div>
           </div>
         ))}
-        {!status.loading && !rows.length && <EmptyState title="No experts found" message="Create the first expert login to assign cafe services and manage staff listings." />}
+        {!status.loading && !rows.length && <EmptyState title="No cafe staff found" message="Create the first staff login to assign menu items and manage staff listings." />}
       </div>
     </div>
   );

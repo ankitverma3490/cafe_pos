@@ -94,20 +94,20 @@ const ALL_COLUMN_KEY = "ALL";
 const REPORT_FILTERS = {
   sales_summary: [
     { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name" },
-    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" }
+    { key: "serviceId", label: "Menu Item", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" }
   ],
   product_sales: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "productId", label: "Product", type: "select", endpoint: "/owner/inventory/products", optionLabel: "name" },
-    { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Service Only" }], defaultValue: "both" },
+    { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Menu Items Only" }], defaultValue: "both" },
     { key: "groupData", label: "Group Data", type: "select", options: [{ value: "none", label: "None" }, { value: "category", label: "Category" }, { value: "date", label: "Date" }], defaultValue: "none" },
     { key: "redemption", label: "Redemption", type: "select", options: [{ value: "all", label: "All" }, { value: "loyalty", label: "Loyalty" }, { value: "coupon", label: "Coupon" }, { value: "gift", label: "Gift Card" }], defaultValue: "all" }
   ],
   service_sales: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name", defaultLabel: "All" },
-    { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" },
-    { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Service Only" }], defaultValue: "both" },
+    { key: "serviceId", label: "Menu Item", type: "select", endpoint: "/owner/menu-items", optionLabel: "name" },
+    { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Menu Items Only" }], defaultValue: "both" },
     { key: "groupData", label: "Group Data", type: "select", options: [{ value: "none", label: "None" }, { value: "category", label: "Category" }, { value: "date", label: "Date" }], defaultValue: "none" },
     { key: "redemption", label: "Redemption", type: "select", options: [{ value: "all", label: "All" }, { value: "loyalty", label: "Loyalty" }, { value: "coupon", label: "Coupon" }, { value: "gift", label: "Gift Card" }], defaultValue: "all" }
   ],
@@ -115,10 +115,10 @@ const REPORT_FILTERS = {
     { key: "customerId", label: "Guest", type: "select", endpoint: "/owner/customers", optionLabel: "name", defaultLabel: "All" }
   ],
   staff_performance: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   memberships: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "type", label: "Type", type: "select", options: [{ value: "all", label: "All" }, { value: "membership", label: "Membership" }, { value: "package", label: "Package" }], defaultValue: "all" },
     { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/menu-categories", optionLabel: "name", defaultLabel: "All" },
     { key: "upgraded", label: "Upgraded", type: "select", options: [{ value: "all", label: "All" }, { value: "yes", label: "Yes" }, { value: "no", label: "No" }], defaultValue: "all" },
@@ -126,7 +126,7 @@ const REPORT_FILTERS = {
     { key: "basedOn", label: "Based ON", type: "select", options: [{ value: "purchased", label: "Purchased" }, { value: "created", label: "Created" }], defaultValue: "purchased" }
   ],
   packages: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "packageId", label: "Packages", type: "select", endpoint: "/owner/packages", optionLabel: "name", defaultLabel: "All" }
   ],
   gift_card_sold: [],
@@ -139,7 +139,7 @@ const REPORT_FILTERS = {
   complimentary: [],
   cancelled_invoices: [],
   appointments: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "status", label: "Status", type: "select", options: [{ value: "all", label: "All" }, { value: "SCHEDULED", label: "Scheduled" }, { value: "CONFIRMED", label: "Confirmed" }, { value: "COMPLETED", label: "Completed" }, { value: "CANCELLED", label: "Cancelled" }, { value: "NO_SHOW", label: "No Show" }], defaultValue: "all" },
     { key: "basedOn", label: "Based ON", type: "select", options: [{ value: "created", label: "Created" }, { value: "appointment", label: "Appointment" }], defaultValue: "created" }
   ],
@@ -173,13 +173,13 @@ const REPORT_FILTERS = {
   feedback: [],
   monthly_sale: [],
   staff_attendance: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   membership_redemption: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   package_redemption: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   inter_store_membership: [],
   pnl_report: []
@@ -766,8 +766,8 @@ function currentChartTitle(reportKey) {
   const map = {
     customers: "Guest wise sale",
     product_sales: "Product wise revenue",
-    service_sales: "Service wise revenue",
-    staff_performance: "Stylist wise revenue",
+    service_sales: "Menu Item wise revenue",
+    staff_performance: "Staff wise revenue",
     memberships: "Membership wise revenue",
     packages: "Package wise revenue",
     gift_card_sold: "Gift Card wise sale",
@@ -955,25 +955,25 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
       )
     },
     {
-      label: "Service Net Sale",
+      label: "Menu Item Net Sale",
       value: data.cards.serviceNetSale.value,
       count: data.cards.serviceNetSale.count,
       color: "#8b5cf6",
       bgColor: "#f5f3ff",
-      tooltip: "Overall Services Sale Excluding (Taxes, Discount, Complimentary & Redemptions)",
+      tooltip: "Overall Menu Item Sales Excluding (Taxes, Discount, Complimentary & Redemptions)",
       details: data.cards.serviceNetSale.details ? [
-        { label: "Total Service Sale With Taxes", value: data.cards.serviceNetSale.details.totalServiceSaleWithTaxes },
+        { label: "Total Menu Sale With Taxes", value: data.cards.serviceNetSale.details.totalServiceSaleWithTaxes },
         { label: "Inclusive Taxes", value: data.cards.serviceNetSale.details.inclusiveTaxes },
         { label: "Exclusive Taxes", value: data.cards.serviceNetSale.details.exclusiveTaxes },
         { label: "Membership Redemption", value: data.cards.serviceNetSale.details.membershipRedemption }
       ] : null,
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="6" cy="6" r="3" />
-          <circle cx="6" cy="18" r="3" />
-          <line x1="20" y1="4" x2="8.12" y2="15.88" />
-          <line x1="14.47" y1="14.48" x2="20" y2="20" />
-          <line x1="8.12" y1="8.12" x2="12" y2="12" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+          <line x1="6" y1="2" x2="6" y2="4" />
+          <line x1="10" y1="2" x2="10" y2="4" />
+          <line x1="14" y1="2" x2="14" y2="4" />
         </svg>
       )
     },
@@ -1232,7 +1232,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
           <div>
             <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#10b981", borderBottom: "1px solid #f1f5f9", paddingBottom: "6px", marginBottom: "8px", marginTop: 0 }}>Revenue Sources</h3>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155" }}>
-              <span>Service Sale</span>
+              <span>Menu Item Sale</span>
               <span style={{ fontWeight: 600 }}>₹ {data.revenueSources.serviceSale}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155", borderTop: "1px dashed #e2e8f0", paddingTop: "6px", fontWeight: "bold" }}>
@@ -1324,7 +1324,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
               <span style={{ fontWeight: 600 }}>{data.footfall.repetitiveGuestFootfall}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", color: "#334155", borderTop: "1px dashed #e2e8f0", paddingTop: "4px" }}>
-              <span>Guest Purchased Services & Products</span>
+              <span>Guests Purchased Menu Items & Products</span>
               <span style={{ fontWeight: 700, color: "#f43f5e" }}>{data.footfall.purchasedPct}%</span>
             </div>
           </div>
@@ -1336,7 +1336,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
         {/* Service Sale Top 5 */}
         <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Service Sale <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
+            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Menu Item Sale <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
             <button onClick={() => onViewReport("service_sales")} style={{ background: "#eff6ff", border: "none", color: "#2563eb", fontSize: "0.68rem", fontWeight: 700, padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>View All</button>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -1386,7 +1386,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
         {/* Stylist Sale Top 5 */}
         <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Stylist Sale <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
+            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Staff Sale <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
             <button onClick={() => onViewReport("staff_performance")} style={{ background: "#eff6ff", border: "none", color: "#2563eb", fontSize: "0.68rem", fontWeight: 700, padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>View All</button>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

@@ -193,7 +193,7 @@ export default function CustomerPortalPage() {
                 <input value={profileForm.email} onChange={(event) => setProfileForm((current) => ({ ...current, email: event.target.value }))} />
                 <textarea value={profileForm.preferences} onChange={(event) => setProfileForm((current) => ({ ...current, preferences: event.target.value }))} placeholder="Preferences" />
                 <textarea value={profileForm.allergies} onChange={(event) => setProfileForm((current) => ({ ...current, allergies: event.target.value }))} placeholder="Allergies" />
-                <textarea value={profileForm.skinNotes} onChange={(event) => setProfileForm((current) => ({ ...current, skinNotes: event.target.value }))} placeholder="Skin notes" />
+                <textarea value={profileForm.skinNotes} onChange={(event) => setProfileForm((current) => ({ ...current, skinNotes: event.target.value }))} placeholder="Dietary preferences / notes" />
                 <button>Save Profile</button>
               </form>
             </>

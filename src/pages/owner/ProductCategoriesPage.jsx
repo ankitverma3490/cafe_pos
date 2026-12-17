@@ -322,12 +322,12 @@ export default function ProductCategoriesPage() {
     ];
 
     const sampleRows = [
-      ["L'Oreal Serie Expert Absolut Repair Shampoo", "RETAIL", "1200", "1950", "Hair Care", "LOR-SH-500", "890123456701", "25", "5", "8", "1850", "ml", "500", "BOTH", "YES", "Protein enriched repairing shampoo for damaged hair"],
-      ["Moroccanoil Treatment Original", "RETAIL", "2400", "3800", "Hair Care", "MOR-OIL-100", "890123456702", "15", "3", "5", "3600", "ml", "100", "BOTH", "YES", "Argan oil infused conditioning, styling and finishing tool"],
-      ["OPI ProSpa Nail & Cuticle Oil", "RETAIL", "850", "1450", "Nail Care", "OPI-OIL-15", "890123456703", "30", "6", "10", "1350", "ml", "15", "FEMALE", "NO", "Ultra-nourishing cupuacu and white tea nail treatment"],
-      ["Schwarzkopf Igora Royal 6-0 Dark Blonde", "CONSUMABLE", "650", "1100", "Hair Color", "SCH-IG-60", "890123456704", "40", "10", "15", "0", "gm", "60", "BOTH", "NO", "High definition professional hair color cream"],
-      ["Dermalogica Daily Microfoliant", "RETAIL", "3100", "4950", "Skin Care", "DERM-MIC-74", "890123456705", "12", "2", "4", "4700", "gm", "74", "BOTH", "YES", "Gentle rice-based exfoliating powder for daily use"],
-      ["Wella Blondor Multi Blonde Powder", "CONSUMABLE", "1800", "2800", "Hair Color", "WEL-BL-800", "890123456706", "10", "2", "3", "0", "gm", "800", "BOTH", "NO", "Tri-lightening dust-free lightening powder"]
+      ["TeaMax Signature Assam Tea Blend 500g", "RETAIL", "240", "399", "Tea Packs", "TMX-TEA-500", "890123456701", "25", "5", "8", "379", "gm", "500", "BOTH", "YES", "Premium strong Assam CTC tea leaves retail pack"],
+      ["Roasted Arabica Coffee Beans 250g", "RETAIL", "320", "499", "Coffee Packs", "TMX-COF-250", "890123456702", "15", "3", "5", "450", "gm", "250", "BOTH", "YES", "Medium roast single-origin Arabica coffee beans"],
+      ["Choco Chip Cookie Tin", "RETAIL", "120", "220", "Bakery & Snacks", "TMX-CK-200", "890123456703", "30", "6", "10", "199", "gm", "200", "BOTH", "NO", "Freshly baked Belgian chocolate chip cookies"],
+      ["Full Cream Milk 1L", "CONSUMABLE", "64", "70", "Dairy & Ingredients", "TMX-MLK-1L", "890123456704", "40", "10", "15", "0", "ml", "1000", "BOTH", "NO", "Fresh dairy milk for chai and espresso drinks"],
+      ["Clay Kulhad Cups (Pack of 100)", "CONSUMABLE", "280", "350", "Packaging", "TMX-KUL-100", "890123456705", "12", "2", "4", "0", "pcs", "100", "BOTH", "YES", "Traditional terracotta kulhad cups for serving chai"],
+      ["Hazelnut Coffee Syrup 750ml", "CONSUMABLE", "450", "650", "Syrups & Toppings", "TMX-SYR-750", "890123456706", "10", "2", "3", "0", "ml", "750", "BOTH", "NO", "Rich roasted hazelnut syrup for cold coffee and lattes"]
     ];
 
     let xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';

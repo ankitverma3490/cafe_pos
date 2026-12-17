@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, AlertCircle, AlarmClock, Gift, Droplet, X, FlaskConical, Plus } from "lucide-react";
+import { CheckCircle2, AlertCircle, AlarmClock, Gift, Package, X, FlaskConical, Plus } from "lucide-react";
 import { downloadFromApi } from "../../utils/download";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
 import { useBranch } from '../../context/BranchContext';
@@ -40,25 +40,7 @@ const clampMoneyInput = (value, max = Number.POSITIVE_INFINITY) => {
   return String(Number(capped.toFixed(2)));
 };
 
-const determineGender = (item) => {
-  const dbGender = (item?.gender || "").toUpperCase().trim();
-  if (dbGender === "MALE" || dbGender === "M") return "MALE";
-  if (dbGender === "FEMALE" || dbGender === "F") return "FEMALE";
-  const name = String(item?.name || "").toLowerCase();
-  const categoryName = String(item?.category?.name || "").toLowerCase();
-  const fullText = `${name} ${categoryName}`;
-  const isMale = /\b(beard|grooming|men|male|boy|shave|mustache|guy|gent|gents|facial hair)\b/.test(fullText);
-  const isFemale = /\b(female|women|bridal|makeup|nail|waxing|lady|girl|blush|eyelash|nude|lips|lipstick|pedicure|manicure|threading|braid|lash|hair color & treatments|makeup & bridal|nails, hands & feet)\b/.test(fullText);
-  if (isMale && !isFemale) return "MALE";
-  if (isFemale && !isMale) return "FEMALE";
-  return dbGender === "BOTH" ? "BOTH" : "UNISEX";
-};
-const genderMatches = (item, selectedGender) => {
-  if (selectedGender === "ALL") return true;
-  const itemGender = determineGender(item);
-  if (itemGender === "BOTH" || itemGender === "UNISEX") return true;
-  return itemGender === selectedGender;
-};
+const genderMatches = () => true;
 
 export default function PosPage() {
   const { formatMoney } = useSalonSettings();
@@ -1826,7 +1808,7 @@ export default function PosPage() {
                      ))}
                    </div>
                  </div>
-               )) : <EmptyState title="No services found" message="Try All, switch Male/Female, or clear service search." />
+               )) : <EmptyState title="No menu items found" message="Try All, another category, or clear menu search." />
             )}
           </div>
 
@@ -2089,8 +2071,8 @@ export default function PosPage() {
                             </button>
                           )}
                           {item.itemType === "SERVICE" && (
-                            <button type="button" title="Add Consumables" onClick={() => openConsumableModal(index)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: item.consumableItems?.length ? '#16a34a' : '#3b82f6' }}>
-                              <Droplet size={20} />
+                            <button type="button" title="Add Ingredients / Consumables" onClick={() => openConsumableModal(index)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: item.consumableItems?.length ? '#16a34a' : '#3b82f6' }}>
+                              <Package size={20} />
                             </button>
                           )}
                           <button type="button" className="pos-cart-remove" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }} onClick={() => setForm(c => {
@@ -2112,7 +2094,7 @@ export default function PosPage() {
                    {form.items.filter(item => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD").length === 0 && (
                     <tr>
                       <td colSpan="10" style={{ textAlign: "center", padding: 32, color: "#94a3b8" }}>
-                        No items added yet. Click a service or product on the left to add.
+                        No items added yet. Click a menu item or product on the left to add.
                       </td>
                     </tr>
                   )}
@@ -3011,7 +2993,7 @@ export default function PosPage() {
                   </tbody>
                 </table>
                 {(!showPkgDetailModal?.package?.services || showPkgDetailModal.package.services.length === 0) && (
-                  <div style={{ color:"#64748b", fontSize:"0.85rem", padding:"6px 0" }}>No services found</div>
+                  <div style={{ color:"#64748b", fontSize:"0.85rem", padding:"6px 0" }}>No menu items found</div>
                 )}
                 {showPkgDetailModal?.soldInvoice?.items?.filter(item => item.itemType === 'PRODUCT').length > 0 && (
                   <>

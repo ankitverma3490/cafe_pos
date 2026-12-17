@@ -321,16 +321,16 @@ export default function ServiceCategoriesPage() {
     try {
       if (editingServiceId) {
         await api.patch(`/owner/menu-items/${editingServiceId}`, payload);
-        setSuccess("Service updated.");
+        setSuccess("Menu item updated.");
       } else {
         await api.post("/owner/menu-items", payload);
-        setSuccess("Service created.");
+        setSuccess("Menu item created.");
       }
       setServiceModalOpen(false);
       resetServiceForm();
       await load();
     } catch (err) {
-      setError(formatApiError(err, "Could not save service"));
+      setError(formatApiError(err, "Could not save menu item"));
     }
   };
 
@@ -338,14 +338,14 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       await api.patch(`/owner/menu-items/${serviceId}/archive`);
-      setSuccess("Service archived.");
+      setSuccess("Menu item archived.");
       if (editingServiceId === serviceId) {
         setServiceModalOpen(false);
         resetServiceForm();
       }
       await load();
     } catch (err) {
-      setError(formatApiError(err, "Could not archive service"));
+      setError(formatApiError(err, "Could not archive menu item"));
     }
   };
 
@@ -377,13 +377,13 @@ export default function ServiceCategoriesPage() {
     ];
 
     const sampleRows = [
-      ["Haircut & Beard Styling", "Hair Care", "1500", "45", "Men's Grooming", "MALE", "0", "15", "Premium haircut with hot towel beard shaping", "YES"],
-      ["Keratin Smooth Treatment", "Hair Care", "8500", "120", "Chemical Treatments", "FEMALE", "5", "20", "Formaldehyde-free protein smoothing treatment", "YES"],
-      ["Hydra Deep Cleansing Facial", "Skin Care", "4500", "60", "Facials", "UNISEX", "0", "15", "Multi-step hydrating extraction and serum infusion", "YES"],
-      ["Classic Manicure & Pedicure", "Nail Care", "2800", "60", "Hands & Feet", "UNISEX", "0", "10", "Nail shaping, cuticle care and soothing scrub", "YES"],
-      ["Bridal Makeup & Styling", "Makeup & Styling", "25000", "180", "Bridal", "FEMALE", "10", "25", "HD bridal makeup with hair styling and draping", "NO"],
-      ["Swedish Full Body Massage", "Spa & Wellness", "5000", "60", "Massages", "UNISEX", "5", "20", "Relaxing light to medium pressure body massage", "YES"],
-      ["Hair Root Touch-up", "Hair Care", "3200", "60", "Hair Coloring", "UNISEX", "0", "12", "Ammonia-free grey coverage root touch-up", "YES"]
+      ["Kulhad Masala Chai", "Hot Beverages", "35", "5", "Signature Chai", "UNISEX", "5", "0", "Freshly brewed spiced Indian tea served in clay kulhad", "YES"],
+      ["Adrak Elaichi Chai", "Hot Beverages", "30", "5", "Signature Chai", "UNISEX", "5", "0", "Aromatic ginger and cardamom tea", "YES"],
+      ["Classic Cappuccino", "Hot Coffee", "120", "5", "Espresso Bar", "UNISEX", "5", "0", "Rich espresso topped with steamed milk foam", "YES"],
+      ["Hazelnut Cold Coffee", "Cold Beverages", "150", "5", "Cold Coffee", "UNISEX", "5", "0", "Chilled creamy cold coffee with roasted hazelnut", "YES"],
+      ["Veg Cheese Grilled Sandwich", "Snacks", "110", "10", "Sandwiches", "UNISEX", "5", "0", "Crispy toasted sandwich loaded with veggies and melted cheese", "YES"],
+      ["Peri Peri Masala Fries", "Snacks", "95", "10", "Quick Bites", "UNISEX", "5", "0", "Golden crispy fries tossed in spicy peri peri seasoning", "YES"],
+      ["Walnut Chocolate Brownie", "Desserts", "130", "5", "Bakery", "UNISEX", "5", "0", "Warm fudgy brownie served with chocolate drizzle", "YES"]
     ];
 
     let xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
@@ -394,7 +394,7 @@ export default function ServiceCategoriesPage() {
     xml += '  <Style ss:ID="DataCell"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>\n';
     xml += '  <Style ss:ID="DataCellAlt"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders></Style>\n';
     xml += '</Styles>\n';
-    xml += '<Worksheet ss:Name="Service Test Data">\n<Table>\n';
+    xml += '<Worksheet ss:Name="Menu Items Sample">\n<Table>\n';
 
     headers.forEach(() => {
       xml += '<Column ss:AutoFitWidth="1" ss:Width="140"/>\n';
@@ -422,7 +422,7 @@ export default function ServiceCategoriesPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Services_Test_Data.xls';
+    a.download = 'Menu_Items_Sample.xls';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -432,7 +432,7 @@ export default function ServiceCategoriesPage() {
   const handleDownloadTestExcel = async () => {
     try {
       await downloadFromApi('/owner/menu-categories/test-template', {
-        fallbackFilename: 'Services_Test_Data.xlsx'
+        fallbackFilename: 'Menu_Items_Sample.xlsx'
       });
     } catch {
       try {
