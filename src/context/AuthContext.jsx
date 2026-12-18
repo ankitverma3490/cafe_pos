@@ -22,12 +22,14 @@ export const AuthProvider = ({ children }) => {
     } else {
       setToken(null);
       localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem("skillify_branch"); } catch {}
     }
   };
 
   const login = async (payload) => {
     const { data } = await api.post("/auth/login", payload);
     const state = { ...data, cafeId: data.membership?.cafeId || null };
+    try { localStorage.removeItem("skillify_branch"); } catch {}
     unblockSession();
     persistState(state);
     return data;

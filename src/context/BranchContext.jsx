@@ -33,16 +33,30 @@ export const BranchProvider = ({ children }) => {
   const staffBranchId = auth?.membership?.branchId || "";
 
   useEffect(() => {
-    if (!auth?.accessToken) return;
+    if (!auth?.accessToken) {
+      setBranches([]);
+      setSelectedBranchIdState("");
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      return;
+    }
     let active = true;
     let stopped = false;
     setLoading(true);
     api.get("/owner/branches")
       .then((res) => {
         if (active && !stopped) {
-          setBranches(res.data || []);
+          const fetched = Array.isArray(res.data) ? res.data : [];
+          setBranches(fetched);
           if (!isOwner && staffBranchId) {
             setSelectedBranchIdState(staffBranchId);
+          } else {
+            setSelectedBranchIdState((current) => {
+              if (current && !fetched.some((b) => b.id === current && b.isActive !== false)) {
+                try { localStorage.removeItem(STORAGE_KEY); } catch {}
+                return "";
+              }
+              return current;
+            });
           }
         }
       })
@@ -51,7 +65,7 @@ export const BranchProvider = ({ children }) => {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; stopped = true; };
-  }, [auth?.accessToken, isOwner, staffBranchId]);
+  }, [auth?.accessToken, auth?.cafeId, isOwner, staffBranchId]);
 
   const setSelectedBranchId = useCallback((id) => {
     if (!isOwner && staffBranchId) return;
