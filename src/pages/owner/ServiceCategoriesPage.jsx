@@ -484,8 +484,8 @@ export default function ServiceCategoriesPage() {
     <div
   style={{
     background: "#f8fafc",
-    height: "100vh",
-    height: "100dvh",
+    height: "calc(100dvh - 112px)",
+    minHeight: 540,
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
@@ -537,10 +537,19 @@ export default function ServiceCategoriesPage() {
   }}
 >
         {/* Column 1 - Categories */}
-        <div className="responsive-service-col-1" style={{ background: "#fff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column" , overflow: "auto"}}>
+        <div className="responsive-service-col-1" style={{ background: "#fff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Categories</span>
             <span style={{ fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>{filteredCategories.length}</span>
+          </div>
+          <div style={{ borderBottom: "1px solid #e2e8f0", padding: "12px", background: "#f8fafc" }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input value={catInput} onChange={e => setCatInput(e.target.value)} onKeyDown={e => e.key === "Enter" && addCategory()} placeholder={editingCatId ? "Edit name..." : "New category..."} style={{ ...inputStyle, flex: 1, padding: "9px 12px", fontSize: 13 }} />
+              <button type="button" onClick={addCategory} style={{ padding: "9px 14px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13, whiteSpace: "nowrap" }}>
+                {editingCatId ? "Save" : "+ Add"}
+              </button>
+            </div>
+            {editingCatId && <button type="button" onClick={() => { setEditingCatId(""); setCatInput(""); }} style={{ marginTop: 6, background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Cancel</button>}
           </div>
           <div style={{ flex: 1, overflowY: "auto", padding: "12px" }}>
             {/* All */}
@@ -584,24 +593,24 @@ export default function ServiceCategoriesPage() {
               </div>
             ))}
           </div>
-          <div style={{ borderTop: "1px solid #e2e8f0", padding: "14px" }}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input value={catInput} onChange={e => setCatInput(e.target.value)} onKeyDown={e => e.key === "Enter" && addCategory()} placeholder={editingCatId ? "Edit name..." : "New category..."} style={{ ...inputStyle, flex: 1, padding: "9px 12px", fontSize: 13 }} />
-              <button type="button" onClick={addCategory} style={{ padding: "9px 14px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13, whiteSpace: "nowrap" }}>
-                {editingCatId ? "Save" : "+ Add"}
-              </button>
-            </div>
-            {editingCatId && <button type="button" onClick={() => { setEditingCatId(""); setCatInput(""); }} style={{ marginTop: 6, background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Cancel</button>}
-          </div>
         </div>
 
         {/* Column 2 - Subcategories */}
-        <div className="responsive-service-col-2" style={{ background: "#fdfdff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column" }}>
+        <div className="responsive-service-col-2" style={{ background: "#fdfdff", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>
               {selectedCategory ? selectedCategory.name : "Subcategories"}
             </span>
             {selectedCategory && <span style={{ fontSize: 11, background: "#f1f5f9", color: "#64748b", padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>{subcategories.length}</span>}
+          </div>
+          <div style={{ borderBottom: "1px solid #e2e8f0", padding: "12px", background: "#f8fafc" }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input value={subInput} onChange={e => setSubInput(e.target.value)} onKeyDown={e => e.key === "Enter" && addSubcategory()} placeholder={editingSubId ? "Edit name..." : "New subcategory..."} disabled={!selectedCategory} style={{ ...inputStyle, flex: 1, padding: "9px 12px", fontSize: 13, opacity: selectedCategory ? 1 : 0.5 }} />
+              <button type="button" onClick={addSubcategory} disabled={!selectedCategory} style={{ padding: "9px 14px", background: selectedCategory ? "#0f172a" : "#e2e8f0", color: selectedCategory ? "#fff" : "#94a3b8", border: "none", borderRadius: 8, fontWeight: 700, cursor: selectedCategory ? "pointer" : "not-allowed", fontSize: 13, whiteSpace: "nowrap" }}>
+                {editingSubId ? "Save" : "+ Add"}
+              </button>
+            </div>
+            {editingSubId && <button type="button" onClick={() => { setEditingSubId(""); setSubInput(""); }} style={{ marginTop: 6, background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Cancel</button>}
           </div>
           <div style={{ flex: 1, overflowY: "auto", padding: "12px" }}>
             {!selectedCategory ? (
@@ -610,7 +619,7 @@ export default function ServiceCategoriesPage() {
                 <p style={{ margin: 0, fontSize: 13 }}>Select a category first</p>
               </div>
             ) : subcategories.length === 0 ? (
-              <EmptyState title="No subcategories yet" message="Add a subcategory below to get started." />
+              <EmptyState title="No subcategories yet" message="Add a subcategory above to get started." />
             ) : (
               subcategories.map((subcategory) => (
                 <div
@@ -643,15 +652,6 @@ export default function ServiceCategoriesPage() {
                 </div>
               ))
             )}
-          </div>
-          <div style={{ borderTop: "1px solid #e2e8f0", padding: "14px" }}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input value={subInput} onChange={e => setSubInput(e.target.value)} onKeyDown={e => e.key === "Enter" && addSubcategory()} placeholder={editingSubId ? "Edit name..." : "New subcategory..."} disabled={!selectedCategory} style={{ ...inputStyle, flex: 1, padding: "9px 12px", fontSize: 13, opacity: selectedCategory ? 1 : 0.5 }} />
-              <button type="button" onClick={addSubcategory} disabled={!selectedCategory} style={{ padding: "9px 14px", background: selectedCategory ? "#0f172a" : "#e2e8f0", color: selectedCategory ? "#fff" : "#94a3b8", border: "none", borderRadius: 8, fontWeight: 700, cursor: selectedCategory ? "pointer" : "not-allowed", fontSize: 13, whiteSpace: "nowrap" }}>
-                {editingSubId ? "Save" : "+ Add"}
-              </button>
-            </div>
-            {editingSubId && <button type="button" onClick={() => { setEditingSubId(""); setSubInput(""); }} style={{ marginTop: 6, background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Cancel</button>}
           </div>
         </div>
 
