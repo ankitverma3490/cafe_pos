@@ -566,7 +566,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
             <Menu size={24} />
           </button>
           <div className="skillify-logo-wrapper" onClick={() => navigate("/admin/dashboard")} style={{ cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", textDecoration: "none" }}>
-            <img src="/skillify-logo.png" alt="Skillify" className="skillify-brand-image" />
+            <img src="/teamax-logo.png" alt="TeaMax" className="skillify-brand-image" />
             <span className="skillify-brand-tagline">Cafe POS</span>
           </div>
           <div className="skillify-cafe-name">{cafeName}</div>

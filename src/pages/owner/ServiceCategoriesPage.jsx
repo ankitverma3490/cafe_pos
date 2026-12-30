@@ -367,26 +367,24 @@ export default function ServiceCategoriesPage() {
 
   const downloadClientSideSampleServicesExcel = () => {
     const headers = [
-      "ServiceName (Mandatory)",
+      "ItemName (Mandatory)",
       "Category (Mandatory)",
       "Price (Mandatory)",
-      "DurationMin (Mandatory)",
+      "PrepTimeMin (Mandatory)",
       "Subcategory (Optional)",
-      "Gender (Optional)",
       "TaxRate (Optional)",
-      "CommissionPct (Optional)",
       "Description (Optional)",
-      "OnlineBooking (Optional)"
+      "OnlineOrder (Optional)"
     ];
 
     const sampleRows = [
-      ["Kulhad Masala Chai", "Hot Beverages", "35", "5", "Signature Chai", "UNISEX", "5", "0", "Freshly brewed spiced Indian tea served in clay kulhad", "YES"],
-      ["Adrak Elaichi Chai", "Hot Beverages", "30", "5", "Signature Chai", "UNISEX", "5", "0", "Aromatic ginger and cardamom tea", "YES"],
-      ["Classic Cappuccino", "Hot Coffee", "120", "5", "Espresso Bar", "UNISEX", "5", "0", "Rich espresso topped with steamed milk foam", "YES"],
-      ["Hazelnut Cold Coffee", "Cold Beverages", "150", "5", "Cold Coffee", "UNISEX", "5", "0", "Chilled creamy cold coffee with roasted hazelnut", "YES"],
-      ["Veg Cheese Grilled Sandwich", "Snacks", "110", "10", "Sandwiches", "UNISEX", "5", "0", "Crispy toasted sandwich loaded with veggies and melted cheese", "YES"],
-      ["Peri Peri Masala Fries", "Snacks", "95", "10", "Quick Bites", "UNISEX", "5", "0", "Golden crispy fries tossed in spicy peri peri seasoning", "YES"],
-      ["Walnut Chocolate Brownie", "Desserts", "130", "5", "Bakery", "UNISEX", "5", "0", "Warm fudgy brownie served with chocolate drizzle", "YES"]
+      ["TeaMax Signature Masala Chai", "Hot Beverages", "25", "5", "Kulhad Chai", "5", "Slow-brewed Assam tea with fresh ginger, cardamom, and spices served in clay kulhad", "YES"],
+      ["Smoky Kulhad Ginger Chai", "Hot Beverages", "35", "5", "Kulhad Chai", "5", "Strong adrak chai with smoky kulhad aroma", "YES"],
+      ["Classic Cold Coffee", "Cold Beverages", "99", "5", "Cold Coffee", "5", "Rich espresso blended with chilled milk and creamy froth", "YES"],
+      ["Peach Mint Iced Tea", "Cold Beverages", "89", "5", "Iced Teas & Coolers", "5", "Refreshing brewed iced tea infused with peach and fresh mint", "YES"],
+      ["Crispy Veg Cheese Burger", "Snacks & Bites", "119", "10", "Burgers", "5", "Golden herb-crusted patty with melted cheese and signature house mayo", "YES"],
+      ["Peri Peri French Fries", "Snacks & Bites", "89", "8", "Fries & Sides", "5", "Golden crispy fries tossed in spicy peri peri seasoning", "YES"],
+      ["Bombay Veg Grilled Sandwich", "Snacks & Bites", "109", "10", "Sandwiches", "5", "Toasted triple-layer sandwich with mint chutney, fresh veggies, and cheese", "YES"]
     ];
 
     let xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';

@@ -69,7 +69,7 @@ export default function PublicDemoLeadPage() {
       <main className="public-main">
         <div className="demo-topbar">
           <Link to="/" className="brand-mark demo-brand-link">
-            <img src="/logo-skillify.svg" alt="Skillify" className="brand-logo" />
+            <img src="/teamax-logo.png" alt="TeaMax" className="brand-logo" />
             <span className="brand-lockup">
               <strong>Skillify</strong>
               <small>Cafe POS Platform</small>
@@ -77,7 +77,7 @@ export default function PublicDemoLeadPage() {
           </Link>
           <div className="demo-topbar-menu">
             <PublicMobileMenu
-              brand={{ label: "Skillify", sublabel: "Cafe POS Platform", logo: "/logo-skillify.svg", to: "/" }}
+              brand={{ label: "TeaMax", sublabel: "Cafe POS Platform", logo: "/teamax-logo.png", to: "/" }}
               items={navItems}
               cta={{ label: "Request Demo", to: "/book-demo" }}
             />

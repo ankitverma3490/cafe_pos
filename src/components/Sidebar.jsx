@@ -130,7 +130,7 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
         {/* Brand Row */}
         <div className="sidebar-brand-row">
           <div className="sidebar-brand-inner">
-            <img src="/skillify-logo.png" alt="Skillify" className="sidebar-logo" />
+            <img src="/teamax-logo.png" alt="TeaMax" className="sidebar-logo" />
           </div>
           <button
             type="button"

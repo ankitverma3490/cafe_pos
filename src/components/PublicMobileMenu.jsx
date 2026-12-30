@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 export default function PublicMobileMenu({
-  brand = { label: "Skillify", sublabel: "Cafe POS Platform", logo: "/logo-skillify.svg", to: "/" },
+  brand = { label: "TeaMax", sublabel: "Cafe POS Platform", logo: "/teamax-logo.png", to: "/" },
   items = [],
   cta = null
 }) {
