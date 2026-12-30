@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
-import { UtensilsCrossed, Edit2, Plus, Trash2, FileSpreadsheet } from "lucide-react";
+import { UtensilsCrossed, Edit2, Plus, Trash2, FileSpreadsheet, Lock } from "lucide-react";
 import { api } from "../../api/client";
 import { downloadFromApi } from "../../utils/download";
 import EmptyState from "../../components/EmptyState";
@@ -77,6 +77,7 @@ export default function ServiceCategoriesPage() {
 
   const [serviceModalOpen, setServiceModalOpen] = useState(false);
   const [editingServiceId, setEditingServiceId] = useState("");
+  const [editingIsGlobal, setEditingIsGlobal] = useState(false);
   const [serviceForm, setServiceForm] = useState(initialServiceForm);
 
   const setError = (message) => setStatus({ error: message, success: "" });
@@ -180,6 +181,7 @@ export default function ServiceCategoriesPage() {
       return;
     }
     setStatus({ error: "", success: "" });
+    setEditingIsGlobal(false);
     resetServiceForm(selectedSubId);
     setServiceModalOpen(true);
   };
@@ -187,6 +189,7 @@ export default function ServiceCategoriesPage() {
   const startEditService = (service) => {
     setStatus({ error: "", success: "" });
     setEditingServiceId(service.id);
+    setEditingIsGlobal(Boolean(service.isGlobal));
     setServiceForm({
       name: service.name || "",
       branchId: service.branchId || "",
@@ -577,18 +580,29 @@ export default function ServiceCategoriesPage() {
                 }}
               >
                 <div style={{ flex: 1, overflow: "hidden" }}>
-                  <div style={{ color: selectedCatId === category.id ? "#1d4ed8" : "#0f172a", fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {category.name}
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <span style={{ color: selectedCatId === category.id ? "#1d4ed8" : "#0f172a", fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {category.name}
+                    </span>
+                    {category.isGlobal && (
+                      <span title="Managed by TeaMax HQ" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 10, background: "#fef3c7", color: "#92400e", flexShrink: 0 }}>
+                        <Lock size={9} /> HQ
+                      </span>
+                    )}
                   </div>
                   <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>{(category.children || []).length} subcategories</div>
                 </div>
                 <div className="cat-actions" style={{ display: "flex", gap: 2, opacity: 0, transition: "opacity 0.15s", flexShrink: 0 }}>
-                  <button type="button" onClick={e => { e.stopPropagation(); setEditingCatId(category.id); setCatInput(category.name); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#e2e8f0"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Edit">
-                    <Edit2 size={15} />
-                  </button>
-                  <button type="button" onClick={e => { e.stopPropagation(); archiveCategory(category.id); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Delete">
-                    <Trash2 size={15} />
-                  </button>
+                  {!category.isGlobal && (
+                    <>
+                      <button type="button" onClick={e => { e.stopPropagation(); setEditingCatId(category.id); setCatInput(category.name); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#e2e8f0"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Edit">
+                        <Edit2 size={15} />
+                      </button>
+                      <button type="button" onClick={e => { e.stopPropagation(); archiveCategory(category.id); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Delete">
+                        <Trash2 size={15} />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
@@ -636,18 +650,29 @@ export default function ServiceCategoriesPage() {
                   }}
                 >
                   <div style={{ flex: 1, overflow: "hidden" }}>
-                    <div style={{ color: selectedSubId === subcategory.id ? "#1d4ed8" : "#0f172a", fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {subcategory.name}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ color: selectedSubId === subcategory.id ? "#1d4ed8" : "#0f172a", fontWeight: 600, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {subcategory.name}
+                      </span>
+                      {subcategory.isGlobal && (
+                        <span title="Managed by TeaMax HQ" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 10, background: "#fef3c7", color: "#92400e", flexShrink: 0 }}>
+                          <Lock size={9} /> HQ
+                        </span>
+                      )}
                     </div>
                     <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>{(subcategory.services || []).length} items</div>
                   </div>
                   <div className="sub-actions" style={{ display: "flex", gap: 2, opacity: 0, transition: "opacity 0.15s", flexShrink: 0 }}>
-                    <button type="button" onClick={e => { e.stopPropagation(); setEditingSubId(subcategory.id); setSubInput(subcategory.name); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#e2e8f0"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Edit">
-                      <Edit2 size={15} />
-                    </button>
-                    <button type="button" onClick={e => { e.stopPropagation(); archiveSubcategory(subcategory.id); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Delete">
-                      <Trash2 size={15} />
-                    </button>
+                    {!subcategory.isGlobal && (
+                      <>
+                        <button type="button" onClick={e => { e.stopPropagation(); setEditingSubId(subcategory.id); setSubInput(subcategory.name); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#e2e8f0"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Edit">
+                          <Edit2 size={15} />
+                        </button>
+                        <button type="button" onClick={e => { e.stopPropagation(); archiveSubcategory(subcategory.id); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#ef4444", padding: 4, borderRadius: 4, display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "none"} title="Delete">
+                          <Trash2 size={15} />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))
@@ -703,14 +728,23 @@ export default function ServiceCategoriesPage() {
                       onMouseLeave={e => { e.currentTarget.style.boxShadow = "0 1px 4px rgba(0,0,0,0.03)"; e.currentTarget.style.transform = "translateY(0)"; }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
-                        <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.3 }}>{service.name}</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <span style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.3 }}>{service.name}</span>
+                          {service.isGlobal && (
+                            <span title="TeaMax HQ Global Item — price editable, cannot delete" style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 10, background: "#fef3c7", color: "#92400e" }}>
+                              <Lock size={10} /> HQ Global
+                            </span>
+                          )}
+                        </div>
                         <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                          <button type="button" onClick={() => startEditService(service)} style={{ background: "#f1f5f9", border: "none", borderRadius: 6, padding: "5px 8px", cursor: "pointer", color: "#475569", display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#dbeafe"} onMouseLeave={e => e.currentTarget.style.background = "#f1f5f9"} title="Edit">
-                            <Edit2 size={15} />
+                          <button type="button" onClick={() => startEditService(service)} style={{ background: service.isGlobal ? "#eff6ff" : "#f1f5f9", border: service.isGlobal ? "1px solid #bfdbfe" : "none", borderRadius: 6, padding: service.isGlobal ? "5px 10px" : "5px 8px", cursor: "pointer", color: service.isGlobal ? "#1d4ed8" : "#475569", display: "flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#dbeafe"} onMouseLeave={e => e.currentTarget.style.background = service.isGlobal ? "#eff6ff" : "#f1f5f9"} title={service.isGlobal ? "Edit Outlet Price" : "Edit"}>
+                            <Edit2 size={14} />{service.isGlobal ? "Edit Price" : ""}
                           </button>
-                          <button type="button" onClick={() => archiveService(service.id)} style={{ background: "#f1f5f9", border: "none", borderRadius: 6, padding: "5px 8px", cursor: "pointer", color: "#ef4444", display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "#f1f5f9"} title="Delete">
-                            <Trash2 size={15} />
-                          </button>
+                          {!service.isGlobal && (
+                            <button type="button" onClick={() => archiveService(service.id)} style={{ background: "#f1f5f9", border: "none", borderRadius: 6, padding: "5px 8px", cursor: "pointer", color: "#ef4444", display: "flex", transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#fee2e2"} onMouseLeave={e => e.currentTarget.style.background = "#f1f5f9"} title="Delete">
+                              <Trash2 size={15} />
+                            </button>
+                          )}
                         </div>
                       </div>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -743,7 +777,9 @@ export default function ServiceCategoriesPage() {
             {/* Modal Header */}
             <div style={{ padding: "20px 28px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8fafc", borderTopLeftRadius: 18, borderTopRightRadius: 18 }}>
               <span style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: 8 }}>
-                {editingServiceId ? <><Edit2 size={20} color="#64748b" /> Edit Menu Item</> : <><Plus size={20} color="#64748b" /> Create Menu Item</>}
+                {editingServiceId
+                  ? (editingIsGlobal ? <><Lock size={18} color="#92400e" /> Update Outlet Price (HQ Global)</> : <><Edit2 size={20} color="#64748b" /> Edit Menu Item</>)
+                  : <><Plus size={20} color="#64748b" /> Create Menu Item</>}
               </span>
               <button type="button" onClick={() => setServiceModalOpen(false)} style={{ background: "#e2e8f0", border: "none", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 16, transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#cbd5e1"} onMouseLeave={e => e.currentTarget.style.background = "#e2e8f0"}>×</button>
             </div>
@@ -755,11 +791,17 @@ export default function ServiceCategoriesPage() {
             )}
 
             <div style={{ padding: "24px 28px", display: "grid", gap: 20 }}>
+              {editingIsGlobal && (
+                <div style={{ padding: "12px 14px", borderRadius: 10, background: "#fffbeb", border: "1px solid #fde68a", color: "#92400e", fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>
+                  <Lock size={16} style={{ flexShrink: 0 }} />
+                  <span><strong>HQ Global Item:</strong> You can update your outlet&apos;s selling price below. Item name, category, and deletion are controlled by TeaMax HQ.</span>
+                </div>
+              )}
               {/* Name */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <div>
                   <label style={labelStyle}>Menu Item Name *</label>
-                  <input value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Cappuccino, Cold Brew, Croissant..." style={inputStyle} />
+                  <input disabled={editingIsGlobal} value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Cappuccino, Cold Brew, Croissant..." style={{ ...inputStyle, ...(editingIsGlobal ? { background: "#f8fafc", color: "#64748b" } : {}) }} />
                 </div>
               </div>
 
@@ -774,12 +816,12 @@ export default function ServiceCategoriesPage() {
               {/* Price + Prep Time */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
-                  <label style={labelStyle}>Price *</label>
-                  <input type="number" min="0" value={serviceForm.price} onChange={e => setServiceForm(c => ({ ...c, price: e.target.value }))} style={inputStyle} />
+                  <label style={labelStyle}>{editingIsGlobal ? "Outlet Price (₹) * — Editable" : "Price *"}</label>
+                  <input type="number" min="0" value={serviceForm.price} onChange={e => setServiceForm(c => ({ ...c, price: e.target.value }))} style={{ ...inputStyle, ...(editingIsGlobal ? { borderColor: "#2563eb", boxShadow: "0 0 0 2px rgba(37,99,235,0.12)" } : {}) }} />
                 </div>
                 <div>
                   <label style={labelStyle}>Prep Time</label>
-                  <CustomDropdown value={serviceForm.durationMin} onChange={e => setServiceForm(c => ({ ...c, durationMin: e.target.value }))} style={inputStyle}>
+                  <CustomDropdown disabled={editingIsGlobal} value={serviceForm.durationMin} onChange={e => setServiceForm(c => ({ ...c, durationMin: e.target.value }))} style={inputStyle}>
                     {DURATION_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                   </CustomDropdown>
                 </div>
@@ -789,18 +831,18 @@ export default function ServiceCategoriesPage() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
                   <label style={labelStyle}>Tax Rate %</label>
-                  <input type="number" min="0" value={serviceForm.taxRate} onChange={e => setServiceForm(c => ({ ...c, taxRate: e.target.value }))} style={inputStyle} />
+                  <input disabled={editingIsGlobal} type="number" min="0" value={serviceForm.taxRate} onChange={e => setServiceForm(c => ({ ...c, taxRate: e.target.value }))} style={{ ...inputStyle, ...(editingIsGlobal ? { background: "#f8fafc", color: "#64748b" } : {}) }} />
                 </div>
                 <div>
                   <label style={labelStyle}>Commission %</label>
-                  <input type="number" min="0" value={serviceForm.commissionPct} onChange={e => setServiceForm(c => ({ ...c, commissionPct: e.target.value }))} style={inputStyle} />
+                  <input disabled={editingIsGlobal} type="number" min="0" value={serviceForm.commissionPct} onChange={e => setServiceForm(c => ({ ...c, commissionPct: e.target.value }))} style={{ ...inputStyle, ...(editingIsGlobal ? { background: "#f8fafc", color: "#64748b" } : {}) }} />
                 </div>
               </div>
 
               {/* Description */}
               <div>
                 <label style={labelStyle}>Description</label>
-                <textarea rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional item description or ingredients..." style={{ ...inputStyle, resize: "vertical" }} />
+                <textarea disabled={editingIsGlobal} rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional item description or ingredients..." style={{ ...inputStyle, resize: "vertical", ...(editingIsGlobal ? { background: "#f8fafc", color: "#64748b" } : {}) }} />
               </div>
 
               {/* Consumables */}
