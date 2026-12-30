@@ -121,10 +121,10 @@ const Protected = () => {
   const perms = auth.membership?.permissions || {};
   const flags = auth.membership?.featureFlags || {};
   const cafeRole = auth.membership?.cafeRole || "";
-  const can = (key, action = "view") => Array.isArray(perms[key]) && perms[key].includes(action);
-  const enabled = (key) => flags[key] !== false;
-  const isOwner = cafeRole === "CAFE_OWNER";
+  const isOwner = cafeRole === "CAFE_OWNER" || auth.user?.systemRole === "SUPER_ADMIN";
   const isManager = cafeRole === "MANAGER";
+  const can = (key, action = "view") => isOwner || (Array.isArray(perms[key]) && perms[key].includes(action));
+  const enabled = (key) => flags[key] !== false;
   const shouldShowMyWorkspace = cafeRole && !isOwner && !isManager;
   const myWorkspaceItems = [
     can("myDashboard") && { label: "My Dashboard", to: "/admin/my-dashboard" },
@@ -178,7 +178,7 @@ const Protected = () => {
         { label: "Enquiries", to: "/admin/enquiries" }
       ]
     },
-    can("couponsGiftCards") && {
+    enabled("couponsGiftCards") && can("couponsGiftCards") && {
       label: "Coupons & Gift Cards",
       hint: "Promotions & vouchers",
       items: [
@@ -287,7 +287,7 @@ const Protected = () => {
         items: myWorkspaceItems
       }]
       : []),
-    ...(isOwner || cafeRole === "MANAGER" ? groups : [])
+    ...groups
   ];
 
   return (
@@ -425,7 +425,7 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route element={<Protected />}>
-              <Route path="/app" element={<Home />} />
+              <Route path="/app" element={<OwnerRoute moduleKey="dashboard" element={<Home />} />} />
               <Route path="/admin/dashboard" element={<OwnerRoute moduleKey="dashboard" element={<OwnerDashboard />} />} />
               <Route path="/admin/appointments/*" element={<Navigate to="/admin/pos" replace />} />
               <Route path="/admin/branches" element={<OwnerRoute moduleKey="branches" ownerOnly={true} element={<BranchesPage />} />} />
@@ -455,8 +455,8 @@ export default function App() {
               <Route path="/admin/pos-dashboard/:id" element={<OwnerRoute moduleKey="orders" featureKey="onlineOrders" element={<PosDashboardPage />} />} />
               <Route path="/admin/trends" element={<OwnerRoute moduleKey="reports" featureKey="reports" element={<TrendsPage />} />} />
               <Route path="/admin/reports-hub" element={<OwnerRoute moduleKey="reports" featureKey="reports" element={<ReportsHubPage />} />} />
-              <Route path="/admin/invoices" element={<OwnerRoute moduleKey="pos" element={<InvoicesPage />} />} />
-              <Route path="/admin/invoices/:id" element={<OwnerRoute moduleKey="pos" element={<InvoicesPage />} />} />
+              <Route path="/admin/invoices" element={<OwnerRoute moduleKey="invoices" element={<InvoicesPage />} />} />
+              <Route path="/admin/invoices/:id" element={<OwnerRoute moduleKey="invoices" element={<InvoicesPage />} />} />
               <Route path="/admin/payments" element={<OwnerRoute moduleKey="payments" element={<PaymentsPage />} />} />
               <Route path="/admin/product-categories" element={<OwnerRoute moduleKey="inventory" featureKey="inventory" element={<ProductCategoriesPage />} />} />
               <Route path="/admin/inventory" element={<OwnerRoute moduleKey="inventory" featureKey="inventory" element={<InventoryPage />} />} />

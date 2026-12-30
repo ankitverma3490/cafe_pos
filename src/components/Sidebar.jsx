@@ -52,10 +52,11 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const permissions = auth?.membership?.permissions || {};
-  const canNotifications = Array.isArray(permissions["notifications"]) && permissions["notifications"].includes("view");
+  const isOwner = auth?.membership?.cafeRole === "CAFE_OWNER" || auth?.user?.systemRole === "SUPER_ADMIN";
+  const can = (key, action = "view") => isOwner || (Array.isArray(permissions[key]) && permissions[key].includes(action));
+  const canNotifications = can("notifications");
   const unreadCount = notifications.filter(n => !n.isRead).length;
   const flags = auth?.membership?.featureFlags || {};
-  const can = (key, action = "view") => Array.isArray(permissions[key]) && permissions[key].includes(action);
   const enabled = (key) => flags[key] !== false;
 
   useEffect(() => {

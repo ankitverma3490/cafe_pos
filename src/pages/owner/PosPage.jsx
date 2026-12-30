@@ -369,16 +369,21 @@ export default function PosPage() {
     try {
       const itemDrafts = form.items
         .filter(item => item.serviceId || item.productId)
-        .map((item, index) => ({
-          index,
-          type: item.itemType === "PRODUCT" ? "product" : "service",
-          serviceId: item.serviceId || null,
-          productId: item.productId || null,
-          categoryId: item.categoryId || null,
-          name: item.name || "Item",
-          qty: Number(item.qty || 1),
-          unitPrice: Number(item.unitPrice || 0),
-        }));
+        .map((item, index) => {
+          const svc = item.serviceId ? serviceLookup[item.serviceId] : null;
+          const prod = item.productId ? productLookup[item.productId] : null;
+          const resolvedPrice = item.unitPrice != null ? Number(item.unitPrice) : Number(getCatalogBasePrice(item) || 0);
+          return {
+            index,
+            type: item.itemType === "PRODUCT" ? "product" : "service",
+            serviceId: item.serviceId || null,
+            productId: item.productId || null,
+            categoryId: item.categoryId || svc?.categoryId || prod?.categoryId || null,
+            name: item.name || svc?.name || prod?.name || "Item",
+            qty: toSafeQty(item.qty, 1),
+            unitPrice: resolvedPrice,
+          };
+        });
       const response = await api.post("/owner/referrals/coupons/validate", {
         code,
         branchId: form.branchId,
