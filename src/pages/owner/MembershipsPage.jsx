@@ -679,7 +679,7 @@ export default function MembershipsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Total sessions</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Total Redemptions / Uses</label>
                   <input 
                     type="number" 
                     min="1"
@@ -957,7 +957,7 @@ export default function MembershipsPage() {
         ) : (
           <ModuleTabs
             title="Memberships & Packages"
-            description="Control recurring loyalty products, prepaid sessions, and service access in one revenue workspace."
+            description="Control recurring cafe loyalty plans, prepaid combo redemptions, and member benefits in one workspace."
             items={[
               { label: "Membership Plans", to: "/admin/memberships", hint: "Recurring" },
               { label: "Packages", to: "/admin/packages", hint: "Prepaid" }
@@ -1095,9 +1095,9 @@ export default function MembershipsPage() {
               <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", minWidth: 800 }}>
                 <thead>
                   <tr style={{ backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
-                    <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Package Name</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Combo / Pack Name</th>
                     <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Price</th>
-                    <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Sessions</th>
+                    <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Redemptions</th>
                     <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13 }}>Validity</th>
                     <th style={{ padding: "12px 16px", fontWeight: 600, color: "#475569", fontSize: 13, textAlign: "right" }}>Actions</th>
                   </tr>
@@ -1115,7 +1115,7 @@ export default function MembershipsPage() {
                         {customerPackageMode ? 
                           <div style={{ display: "inline-block", background: "#f3e8ff", color: "#6d28d9", padding: "2px 6px", borderRadius: 4, fontSize: 11, fontWeight: 600 }}>{item.remainingSessions} remaining</div> 
                           : 
-                          <div style={{ fontSize: 13, color: "#334155" }}>{item.totalSessions} sessions</div>
+                          <div style={{ fontSize: 13, color: "#334155" }}>{item.totalSessions} uses</div>
                         }
                       </td>
                       <td style={{ padding: "12px 16px" }}>

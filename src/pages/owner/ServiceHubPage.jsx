@@ -543,10 +543,10 @@ export default function ServiceHubPage() {
                 </div>
               </div>
 
-              {/* Duration + Position + Service Reminder Days */}
+              {/* Prep Time + Position + Reorder Reminder Days */}
               <div className="hub-form-row">
                 <div className="hub-form-group">
-                  <label>Duration (min)</label>
+                  <label>Prep Time (min)</label>
                   <CustomDropdown className="hub-input" value={srvForm.durationMin} onChange={e => setSrvForm({...srvForm, durationMin: e.target.value})}>
                     {DURATION_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
@@ -558,7 +558,7 @@ export default function ServiceHubPage() {
                   <input type="number" min="0" className="hub-input" value={srvForm.position} onChange={e => setSrvForm({...srvForm, position: e.target.value})} />
                 </div>
                 <div className="hub-form-group">
-                  <label>Service Reminder Days</label>
+                  <label>Reorder Reminder (Days)</label>
                   <input type="number" min="0" className="hub-input" value={srvForm.serviceRemainderDays} onChange={e => setSrvForm({...srvForm, serviceRemainderDays: e.target.value})} />
                 </div>
               </div>

@@ -11,6 +11,7 @@ import { useBranch } from "../../context/BranchContext";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
 import { downloadFromApi } from "../../utils/download";
 import { formatApiError } from "../../utils/apiError";
+import { ORDER_TYPE_LABELS, parseOrderMetaFromNotes, printKitchenTicket } from "../../utils/kotPrint";
 import "./PosDashboard.css";
 import "./PosPage.css";
 
@@ -622,7 +623,7 @@ export default function PosDashboardPage() {
     }
     const remaining = (serviceEntry.sessions || 0) - (serviceEntry.sessionsUsed || 0);
     if (remaining <= 0) {
-      setStatus({ error: `No remaining sessions for "${serviceEntry.service?.name || serviceEntry.serviceId}".`, success: "" });
+      setStatus({ error: `No remaining uses for "${serviceEntry.service?.name || serviceEntry.serviceId}".`, success: "" });
       return;
     }
     const item = form.items[matchedItemIndex];
@@ -1223,7 +1224,41 @@ export default function PosDashboardPage() {
                 <div className="pos-main">
                   <div className="pos-invoice-section" style={{ height: "100%", overflowY: "auto", padding: "20px" }}>
                     <div className="pos-invoice-header">
-                      <h4>Invoice</h4>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                        <h4 style={{ margin: 0 }}>Invoice</h4>
+                        {(() => {
+                          const meta = parseOrderMetaFromNotes(detail.notes || form.notes || "");
+                          return (
+                            <>
+                              <span style={{ padding: "3px 8px", borderRadius: 6, fontSize: 11, fontWeight: 700, background: "#e2e8f0", color: "#0f172a" }}>
+                                {ORDER_TYPE_LABELS[meta.orderType] || "Dine-In"}{meta.tableNumber ? ` · Table ${meta.tableNumber}` : ""}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  printKitchenTicket({
+                                    cafeName: posSettings?.salonName || posSettings?.cafeName || "TeaMax Cafe",
+                                    orderNumber: detail.invoiceNumber || "",
+                                    orderType: meta.orderType,
+                                    tableNumber: meta.tableNumber,
+                                    guestName: detail.customer?.name || "Walk-In Guest",
+                                    notes: meta.instructions,
+                                    items: (form.items || detail.items || []).map((i) => ({
+                                      name: invoiceLabel(i),
+                                      qty: i.qty || 1,
+                                      complimentaryRemark: i.complimentaryRemark || ""
+                                    })),
+                                    createdAt: detail.createdAt || new Date()
+                                  });
+                                }}
+                                style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #f59e0b", background: "#fffbeb", color: "#92400e", fontSize: 11, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 4 }}
+                              >
+                                <Printer size={13} /> Print KOT
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </div>
                       <div className="pos-invoice-date">
                         {new Date(invoiceDetail?.createdAt || detail.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-")}
                         <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -1375,7 +1410,7 @@ export default function PosDashboardPage() {
                               <div>{(subTotal + taxAmount).toFixed(0)}</div>
                               <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "nowrap", justifyContent: "flex-end" }}>
                                 <button type="button" title="Split Item" onClick={() => setStatus({ error: "", success: "Split item workflow is reserved for the next pass." })} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--accent, #3b82f6)", padding: "2px" }} disabled={!isEditing}><Split size={16} /></button>
-                                <button type="button" title="Service Reminder" onClick={() => openReminderModal(index)} style={{ background: "transparent", border: "none", cursor: "pointer", color: item.serviceReminder?.date ? "#16a34a" : "#111827", padding: "2px" }} disabled={!isEditing}><Clock3 size={16} /></button>
+                                <button type="button" title="Reorder Reminder" onClick={() => openReminderModal(index)} style={{ background: "transparent", border: "none", cursor: "pointer", color: item.serviceReminder?.date ? "#16a34a" : "#111827", padding: "2px" }} disabled={!isEditing}><Clock3 size={16} /></button>
                                 <button type="button" title="Complimentary" onClick={() => {
                                   if (item.complimentary) {
                                     toggleComplimentary(index);
@@ -1514,7 +1549,7 @@ export default function PosDashboardPage() {
         <div className="premium-modal-overlay" onClick={() => setReminderModal({ open: false, index: -1, date: "", note: "" })} style={{ zIndex: 10010, background: "rgba(0,0,0,0.55)" }}>
           <div className="premium-modal-content" onClick={(event) => event.stopPropagation()} style={{ maxWidth: 420, padding: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-              <strong style={{ fontSize: 20 }}>Service Reminder</strong>
+              <strong style={{ fontSize: 20 }}>Reorder Reminder</strong>
               <button type="button" onClick={() => setReminderModal({ open: false, index: -1, date: "", note: "" })} style={{ background: "transparent", border: "none", cursor: "pointer" }}>
                 <X size={18} />
               </button>

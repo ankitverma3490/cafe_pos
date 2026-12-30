@@ -19,9 +19,23 @@ export const normalizeIndianPhone = (value) => {
 export const isValidIndianPhone = (value) => {
   const raw = String(value ?? "").trim();
   if (!raw) return false;
-  const digits = raw.replace(/\D/g, "");
-  // Accept any phone with 10-15 digits (Indian, Pakistani, international)
-  return digits.length >= 10 && digits.length <= 15;
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) return false;
+  // Reject all-identical digits (e.g. 0000000000, 1111111111, 9999999999)
+  if (/^(\d)\1+$/.test(digits)) return false;
+
+  // Normalize Indian formats (+91XXXXXXXXXX, 91XXXXXXXXXX, 0XXXXXXXXXX, XXXXXXXXXX)
+  let localIndian = null;
+  if (digits.length === 10) localIndian = digits;
+  else if (digits.length === 11 && digits.startsWith("0")) localIndian = digits.slice(1);
+  else if (digits.length === 12 && digits.startsWith("91")) localIndian = digits.slice(2);
+  else if (digits.length === 14 && digits.startsWith("0091")) localIndian = digits.slice(4);
+
+  if (localIndian !== null) {
+    if (/^(\d)\1{9}$/.test(localIndian)) return false;
+    return /^[6-9]\d{9}$/.test(localIndian);
+  }
+  return true;
 };
 
 export const extractIndianPhoneDigits = (value) => {
@@ -94,10 +108,11 @@ export const validatePhoneFields = (value, path = []) => {
       isPhoneLikeKey(key) &&
       typeof entryValue === "string" &&
       entryValue.trim() !== "" &&
+      entryValue.trim().toUpperCase() !== "WALK-IN" &&
       !isValidIndianPhone(entryValue)
     ) {
       const label = key.replace(/([A-Z])/g, " $1").replace(/^./, (char) => char.toUpperCase());
-      throw new Error(`${label} must be a valid phone number`);
+      throw new Error(`${label} must be a valid 10-digit mobile number starting with 6-9`);
     }
     validatePhoneFields(entryValue, nextPath);
   });

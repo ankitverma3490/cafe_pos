@@ -51,11 +51,17 @@ export const BranchProvider = ({ children }) => {
             setSelectedBranchIdState(staffBranchId);
           } else {
             setSelectedBranchIdState((current) => {
-              if (current && !fetched.some((b) => b.id === current && b.isActive !== false)) {
-                try { localStorage.removeItem(STORAGE_KEY); } catch {}
-                return "";
+              const activeBranches = fetched.filter((b) => b.isActive !== false);
+              if (current && activeBranches.some((b) => b.id === current)) {
+                return current;
               }
-              return current;
+              const defaultBranch = activeBranches.find((b) => String(b.name || "").toLowerCase().includes("main")) || activeBranches[0];
+              if (defaultBranch?.id) {
+                try { localStorage.setItem(STORAGE_KEY, defaultBranch.id); } catch {}
+                return defaultBranch.id;
+              }
+              try { localStorage.removeItem(STORAGE_KEY); } catch {}
+              return "";
             });
           }
         }

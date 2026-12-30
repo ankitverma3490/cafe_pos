@@ -5,8 +5,11 @@ import { CheckCircle2, AlertCircle, AlarmClock, Gift, Package, X, FlaskConical, 
 import { downloadFromApi } from "../../utils/download";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
 import { useBranch } from '../../context/BranchContext';
+import { useAuth } from '../../context/AuthContext';
 import { api } from "../../api/client";
 import { formatApiError } from "../../utils/apiError";
+import { isValidIndianPhone } from "../../utils/phone";
+import { formatOrderNotesWithMeta, parseOrderMetaFromNotes, printKitchenTicket } from "../../utils/kotPrint";
 import EmptyState from "../../components/EmptyState";
 import ModuleTabs from "../../components/ModuleTabs";
 import PageLoader from "../../components/PageLoader";
@@ -15,11 +18,46 @@ import './PosPage.css';
 
 
 const emptyServiceItem = { itemType: "SERVICE", serviceId: "", staffUserId: "", qty: 1, taxPct: 0, consumableItems: [], complimentaryRemark: "" };
+const toSafeQty = (value, fallback = 1) => {
+  const num = Math.floor(Number(value));
+  if (!Number.isFinite(num) || num < 1) return fallback;
+  return Math.min(99999, num);
+};
 const emptyProductItem = { itemType: "PRODUCT", productId: "", qty: 1, taxPct: 0, batchNumber: "", variationName: "" };
 const emptyMembershipItem = { itemType: "MEMBERSHIP", membershipPlanId: "", staffUserId: "", qty: 1, taxPct: 0 };
 const emptyPackageItem = { itemType: "PACKAGE", packageId: "", staffUserId: "", qty: 1, taxPct: 0 };
 const emptyPayment = { mode: "CASH", amount: 0, note: "" };
 const emptyRedemption = { customerPackageId: "", serviceId: "", sessionsUsed: 1, note: "" };
+
+const createEmptyPosForm = (branchId = "") => ({
+  customerId: "",
+  branchId,
+  orderType: "DINE_IN",
+  tableNumber: "",
+  appliedMembershipId: "",
+  discount: 0,
+  tax: 0,
+  couponCode: "",
+  giftVoucherCode: "",
+  loyaltyPointsUsed: 0,
+  notes: "",
+  items: [emptyServiceItem],
+  packageRedemptions: [],
+  payments: [emptyPayment],
+  sendFeedbackMessage: true,
+  sendInvoiceMessage: true
+});
+
+const readSavedPosDraft = (storageKey) => {
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
 
 const normalizeCategoryId = (item) => item.categoryId || item.category?.id || item.category?.name || "";
 const normalizeProductCategoryId = (item) => item.categoryId || item.category?.id || item.category?.name || "";
@@ -45,6 +83,13 @@ const genderMatches = () => true;
 export default function PosPage() {
   const { formatMoney } = useSalonSettings();
   const { selectedBranchId } = useBranch();
+  const { auth } = useAuth();
+  const draftStorageKey = `teamax_pos_draft_${auth?.cafeId || "default"}`;
+  const initialDraftRef = useRef(undefined);
+  if (initialDraftRef.current === undefined) {
+    initialDraftRef.current = readSavedPosDraft(draftStorageKey);
+  }
+  const initialDraft = initialDraftRef.current;
   const navigate = useNavigate();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [createdInvoice, setCreatedInvoice] = useState(null);
@@ -67,7 +112,7 @@ export default function PosPage() {
   const [paymentLink, setPaymentLink] = useState(null);
   const [loading, setLoading] = useState(true);
   const contextRequestRef = useRef(0);
-  const [guestSearchInput, setGuestSearchInput] = useState("");
+  const [guestSearchInput, setGuestSearchInput] = useState(() => initialDraft?.guestSearchInput || "");
   const [posGender, setPosGender] = useState("ALL");
   const [serviceSearch, setServiceSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
@@ -124,34 +169,35 @@ export default function PosPage() {
   const [gcRedemptionCode, setGcRedemptionCode] = useState("");
   const [gcRedemptionResult, setGcRedemptionResult] = useState(null);
   const [gcRedemptionLoading, setGcRedemptionLoading] = useState(false);
-  const [giftCardDiscount, setGiftCardDiscount] = useState(0);
+  const [giftCardDiscount, setGiftCardDiscount] = useState(() => Number(initialDraft?.giftCardDiscount || 0));
   const [showTipModal, setShowTipModal] = useState(false);
   const [tipDraft, setTipDraft] = useState({ staffId: "", amount: "", paymentMode: "CASH" });
-  const [tipEntries, setTipEntries] = useState([]);
-  const [paymentManuallyEdited, setPaymentManuallyEdited] = useState({ online: false, cash: false });
+  const [tipEntries, setTipEntries] = useState(() => (Array.isArray(initialDraft?.tipEntries) ? initialDraft.tipEntries : []));
+  const [paymentManuallyEdited, setPaymentManuallyEdited] = useState(() =>
+    initialDraft?.paymentManuallyEdited && typeof initialDraft.paymentManuallyEdited === "object"
+      ? initialDraft.paymentManuallyEdited
+      : { online: false, cash: false }
+  );
   const [variationModal, setVariationModal] = useState({ open: false, product: null });
   const [compModal, setCompModal] = useState({ open: false, index: null, serviceName: "", remark: "" });
 
   const [couponValidating, setCouponValidating] = useState(false);
   const [couponValidation, setCouponValidation] = useState(null);
-  const [couponCodeInput, setCouponCodeInput] = useState("");
+  const [couponCodeInput, setCouponCodeInput] = useState(() => initialDraft?.couponCodeInput || "");
   const [affiliateWallet, setAffiliateWallet] = useState(null);
   const [newGuestForm, setNewGuestForm] = useState({ name: "", phone: "", email: "", gender: "FEMALE", alternatePhone: "", dateOfBirth: "", anniversary: "", gst: "", notes: "" });
-  const [form, setForm] = useState({
-    customerId: "",
-    branchId: "",
-    appliedMembershipId: "",
-    discount: 0,
-    tax: 0,
-    couponCode: "",
-    giftVoucherCode: "",
-    loyaltyPointsUsed: 0,
-    notes: "",
-    items: [emptyServiceItem],
-    packageRedemptions: [],
-    payments: [emptyPayment],
-    sendFeedbackMessage: true,
-    sendInvoiceMessage: true
+  const [form, setForm] = useState(() => {
+    const base = createEmptyPosForm("");
+    if (initialDraft?.form && typeof initialDraft.form === "object") {
+      return {
+        ...base,
+        ...initialDraft.form,
+        items: Array.isArray(initialDraft.form.items) && initialDraft.form.items.length > 0 ? initialDraft.form.items : base.items,
+        payments: Array.isArray(initialDraft.form.payments) && initialDraft.form.payments.length > 0 ? initialDraft.form.payments : base.payments,
+        packageRedemptions: Array.isArray(initialDraft.form.packageRedemptions) ? initialDraft.form.packageRedemptions : []
+      };
+    }
+    return base;
   });
 
   const [mobilePosView, setMobilePosView] = useState("catalog"); // "catalog" | "invoice"
@@ -159,6 +205,64 @@ export default function PosPage() {
   const cartItemCount = useMemo(() => {
     return (form.items || []).filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD").length;
   }, [form.items]);
+
+  const clearSavedDraft = useCallback(() => {
+    try { sessionStorage.removeItem(draftStorageKey); } catch {}
+  }, [draftStorageKey]);
+
+  // Notify once if an unfinished order draft was restored on mount
+  useEffect(() => {
+    if (initialDraft?.form) {
+      const restoredItems = (initialDraft.form.items || []).filter(
+        (item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD"
+      ).length;
+      if (restoredItems > 0 || initialDraft.form.customerId) {
+        setToastMessage({
+          type: "info",
+          title: "Draft Restored",
+          message: restoredItems > 0
+            ? `Your unfinished order (${restoredItems} item${restoredItems === 1 ? "" : "s"}) was preserved.`
+            : "Your selected guest draft was preserved."
+        });
+      }
+    }
+  }, []);
+
+  // Automatically persist unfinished order draft across route navigation
+  useEffect(() => {
+    const hasUnsaved = cartItemCount > 0 || Boolean(form.customerId) || Boolean(form.notes?.trim()) || tipEntries.length > 0;
+    if (!hasUnsaved) {
+      clearSavedDraft();
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({
+          form,
+          guestSearchInput,
+          couponCodeInput,
+          giftCardDiscount,
+          tipEntries,
+          paymentManuallyEdited,
+          savedAt: Date.now()
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cartItemCount, clearSavedDraft, couponCodeInput, draftStorageKey, form, giftCardDiscount, guestSearchInput, paymentManuallyEdited, tipEntries]);
+
+  // Warn before closing or refreshing the browser tab if an order has items in cart
+  useEffect(() => {
+    if (cartItemCount === 0) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [cartItemCount]);
 
   const applyContext = useCallback((contextResponse, closingResponse, catRes, customerId, branchId) => {
     const branches = contextResponse?.data?.branches || [];
@@ -349,7 +453,7 @@ export default function PosPage() {
     const svcId = serviceEntry.serviceId || serviceEntry.service?.id;
     const remaining = (serviceEntry.sessions || 0) - (serviceEntry.sessionsUsed || 0) - form.packageRedemptions.filter(r => r.customerPackageId === customerPkg.id && r.serviceId === svcId).length;
     if (remaining <= 0) {
-      setToastMessage({ type: "error", title: "No Sessions Left", message: `No remaining sessions for "${serviceEntry.service?.name || serviceEntry.serviceId}".` });
+      setToastMessage({ type: "error", title: "No Uses Left", message: `No remaining uses for "${serviceEntry.service?.name || serviceEntry.serviceId}".` });
       return;
     }
 
@@ -715,12 +819,12 @@ export default function PosPage() {
       const isInclusive = advancedSettings?.taxMapping?.inclusiveTax === true;
       const subtotal = (current.items || []).reduce((sum, item) => {
         const price = item.unitPrice != null ? Number(item.unitPrice) : Number(getCatalogBasePrice(item) || 0);
-        return sum + Number(item.qty || 0) * price;
+        return sum + toSafeQty(item.qty, 1) * price;
       }, 0);
       const itemTax = (current.items || []).reduce((sum, item) => {
         const price = item.unitPrice != null ? Number(item.unitPrice) : Number(getCatalogBasePrice(item) || 0);
         const taxPct = Number(item.taxPct || 0);
-        const linePreTax = Number(item.qty || 0) * price;
+        const linePreTax = toSafeQty(item.qty, 1) * price;
         if (isInclusive && taxPct > 0) {
           return sum + (linePreTax * taxPct) / (100 + taxPct);
         }
@@ -831,6 +935,15 @@ export default function PosPage() {
     });
     setForm(c => {
       const activeItems = c.items.filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD");
+      const existingIdx = activeItems.findIndex(
+        (item) => item.itemType === "SERVICE" && item.serviceId === service.id && !item.isComplimentary && !item.packageRedemptionId
+      );
+      if (existingIdx !== -1) {
+        const updatedItems = activeItems.map((item, idx) =>
+          idx === existingIdx ? { ...item, qty: toSafeQty(item.qty, 1) + 1 } : item
+        );
+        return { ...c, items: updatedItems };
+      }
       const next = { ...c };
       next.items = [
         ...activeItems,
@@ -868,6 +981,15 @@ export default function PosPage() {
     }
     setForm(c => {
       const activeItems = c.items.filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD");
+      const existingIdx = activeItems.findIndex(
+        (item) => item.itemType === "PRODUCT" && item.productId === product.id && !item.variationName && !item.isComplimentary
+      );
+      if (existingIdx !== -1) {
+        const updatedItems = activeItems.map((item, idx) =>
+          idx === existingIdx ? { ...item, qty: toSafeQty(item.qty, 1) + 1 } : item
+        );
+        return { ...c, items: updatedItems };
+      }
       const next = { ...c };
       const unitPrice = toAmount(product.sellingPrice);
       const pDisType = product.discountType || "NONE";
@@ -892,6 +1014,15 @@ export default function PosPage() {
     setVariationModal({ open: false, product: null });
     setForm(c => {
       const activeItems = c.items.filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD");
+      const existingIdx = activeItems.findIndex(
+        (item) => item.itemType === "PRODUCT" && item.productId === product.id && item.variationName === variation.name && !item.isComplimentary
+      );
+      if (existingIdx !== -1) {
+        const updatedItems = activeItems.map((item, idx) =>
+          idx === existingIdx ? { ...item, qty: toSafeQty(item.qty, 1) + 1 } : item
+        );
+        return { ...c, items: updatedItems };
+      }
       const next = { ...c };
       const unitPrice = variation.price != null ? variation.price : toAmount(product.sellingPrice);
       const pDisType = product.discountType || "NONE";
@@ -970,10 +1101,6 @@ export default function PosPage() {
     }
     if (!form.customerId) {
       setStatus({ error: "Please select a guest first.", success: "" });
-      return;
-    }
-    if (!form.branchId) {
-      setStatus({ error: "Please select a branch first.", success: "" });
       return;
     }
     if (!pkgDraft.staffId) {
@@ -1093,25 +1220,12 @@ export default function PosPage() {
       setShowSuccessModal(true);
 
       // Reset main POS form
+      clearSavedDraft();
       setGuestSearchInput("");
       setCouponValidation(null);
       setCouponCodeInput("");
-      setForm(current => ({
-        customerId: "",
-        branchId: current.branchId,
-        appliedMembershipId: "",
-        discount: 0,
-        tax: 0,
-        couponCode: "",
-        giftVoucherCode: "",
-        loyaltyPointsUsed: 0,
-        notes: "",
-        items: [emptyServiceItem],
-        packageRedemptions: [],
-        payments: [emptyPayment],
-        sendFeedbackMessage: true,
-        sendInvoiceMessage: true
-      }));
+      setTipEntries([]);
+      setForm(current => createEmptyPosForm(current.branchId));
       setPaymentManuallyEdited({ online: false, cash: false });
 
       setGiftCardDiscount(0);
@@ -1150,10 +1264,6 @@ export default function PosPage() {
     }
     if (!form.customerId) {
       setStatus({ error: "Guest selection is required before purchase. Please select a guest on the main POS screen.", success: "" });
-      return;
-    }
-    if (!form.branchId) {
-      setStatus({ error: "Branch selection is required before purchase.", success: "" });
       return;
     }
 
@@ -1377,12 +1487,12 @@ export default function PosPage() {
     const isInclusive = advancedSettings?.taxMapping?.inclusiveTax === true;
     const subtotal = form.items.reduce((sum, item) => {
       const price = item.unitPrice != null ? toAmount(item.unitPrice) : getCatalogBasePrice(item);
-      return sum + Number(item.qty || 0) * price;
+      return sum + toSafeQty(item.qty, 1) * price;
     }, 0);
     const itemTax = form.items.reduce((sum, item) => {
       const price = item.unitPrice != null ? toAmount(item.unitPrice) : getCatalogBasePrice(item);
       const taxPct = Number(item.taxPct || 0);
-      const linePreTax = Number(item.qty || 0) * price;
+      const linePreTax = toSafeQty(item.qty, 1) * price;
       if (isInclusive && taxPct > 0) {
         return sum + (linePreTax * taxPct) / (100 + taxPct);
       }
@@ -1411,7 +1521,6 @@ export default function PosPage() {
 
   const validateBeforeSubmit = useCallback((mode) => {
     if (!form.customerId) return "Please select a guest.";
-    if (!form.branchId) return "Please select a branch.";
     const activeItems = form.items.filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD");
     if (!activeItems.length) return "Please add at least one item to the invoice.";
     for (const item of activeItems) {
@@ -1423,7 +1532,7 @@ export default function PosPage() {
       if (item.itemType === "MEMBERSHIP" && !item.membershipPlanId) return "Please select a membership plan.";
       if (item.itemType === "PACKAGE" && !item.packageId) return "Please select a package.";
       if (item.itemType === "GIFT_CARD" && !item.giftCardId) return "Please select a gift card.";
-      if (Number(item.qty || 0) <= 0) return "Quantity must be greater than zero.";
+      if (!Number.isFinite(Number(item.qty)) || Number(item.qty) < 1) return "Quantity must be at least 1. Zero and negative quantities are not allowed.";
     }
     if (mode === "complete") {
       const grandTotal = Math.max(0, totals.total);
@@ -1456,8 +1565,11 @@ export default function PosPage() {
       }));
     }
 
+    const { orderType, tableNumber, ...restForm } = form;
     return {
-      ...form,
+      ...restForm,
+      branchId: form.branchId || undefined,
+      notes: formatOrderNotesWithMeta(orderType, tableNumber, form.notes),
       mode,
       discount: Number(form.discount || 0),
       tax: Number(form.tax || 0),
@@ -1465,7 +1577,7 @@ export default function PosPage() {
       consumableOverrides,
       items: activeItems.map((item) => ({
         ...item,
-        qty: Number(item.qty || 1),
+        qty: toSafeQty(item.qty, 1),
         taxPct: Number(item.taxPct || 0)
       })),
       packageRedemptions: form.packageRedemptions.map((item) => ({
@@ -1504,6 +1616,61 @@ export default function PosPage() {
     const next = [...form.packageRedemptions];
     next[index] = { ...next[index], ...patch };
     setForm((current) => ({ ...current, packageRedemptions: next }));
+  };
+
+  const handlePrintKot = (invoiceOverride = null) => {
+    const cafeName = context.settings?.salonName || context.settings?.cafeName || auth?.cafeName || "TeaMax Cafe";
+    if (invoiceOverride) {
+      const parsed = parseOrderMetaFromNotes(invoiceOverride.notes || "");
+      const ok = printKitchenTicket({
+        cafeName,
+        orderNumber: invoiceOverride.invoiceNumber || "",
+        orderType: parsed.orderType,
+        tableNumber: parsed.tableNumber,
+        guestName: invoiceOverride.customer?.name || "Walk-In Guest",
+        notes: parsed.instructions,
+        items: (invoiceOverride.items || []).map((i) => ({
+          name: i.serviceName || i.productName || "Item",
+          qty: i.qty || 1,
+          complimentaryRemark: i.complimentaryRemark || ""
+        })),
+        createdAt: invoiceOverride.createdAt || new Date()
+      });
+      if (!ok) {
+        setToastMessage({ type: "error", title: "Popup Blocked", message: "Please allow popups to print the Kitchen Order Ticket (KOT)." });
+      }
+      return;
+    }
+
+    const activeItems = (form.items || []).filter((item) => item.serviceId || item.productId);
+    if (!activeItems.length) {
+      setToastMessage({ type: "error", title: "Empty Order", message: "Add at least one menu item before printing a Kitchen Ticket (KOT)." });
+      return;
+    }
+    const customer = (context.customers || []).find((c) => c.id === form.customerId);
+    const kotItems = activeItems.map((item) => {
+      const name =
+        item.itemType === "PRODUCT"
+          ? (item.productName || productLookup[item.productId]?.name || "Product")
+          : (serviceLookup[item.serviceId]?.name || "Menu Item");
+      return {
+        name,
+        qty: toSafeQty(item.qty, 1),
+        complimentaryRemark: item.complimentaryRemark || ""
+      };
+    });
+    const ok = printKitchenTicket({
+      cafeName,
+      orderNumber: "COUNTER KOT",
+      orderType: form.orderType || "DINE_IN",
+      tableNumber: form.tableNumber || "",
+      guestName: customer?.name || guestSearchInput || "Walk-In Guest",
+      notes: form.notes || "",
+      items: kotItems
+    });
+    if (!ok) {
+      setToastMessage({ type: "error", title: "Popup Blocked", message: "Please allow popups to print the Kitchen Order Ticket (KOT)." });
+    }
   };
 
   const submitInvoice = async (mode = "complete") => {
@@ -1547,25 +1714,12 @@ export default function PosPage() {
         setShowSuccessModal(true);
       }
 
+      clearSavedDraft();
       setGuestSearchInput("");
       setCouponValidation(null);
       setCouponCodeInput("");
-      setForm(current => ({
-        customerId: "",
-        branchId: current.branchId,
-        appliedMembershipId: "",
-        discount: 0,
-        tax: 0,
-        couponCode: "",
-        giftVoucherCode: "",
-        loyaltyPointsUsed: 0,
-        notes: "",
-        items: [emptyServiceItem],
-        packageRedemptions: [],
-        payments: [emptyPayment],
-        sendFeedbackMessage: true,
-        sendInvoiceMessage: true
-      }));
+      setTipEntries([]);
+      setForm(current => createEmptyPosForm(current.branchId));
       setPaymentManuallyEdited({ online: false, cash: false });
       setGiftCardDiscount(0);
       await loadContext("", form.branchId);
@@ -1586,19 +1740,125 @@ export default function PosPage() {
     setStatus({ error: "", success: "Payment link placeholder generated." });
   };
 
+  const [guestModalError, setGuestModalError] = useState("");
+  const [selectingWalkIn, setSelectingWalkIn] = useState(false);
+  const [showWalkInModal, setShowWalkInModal] = useState(false);
+  const [walkInName, setWalkInName] = useState("");
+
+  const isWalkInCustomer = (customer) => {
+    if (!customer) return false;
+    return (
+      String(customer.source || "").toUpperCase() === "WALK_IN" ||
+      String(customer.phone || "").toUpperCase() === "WALK-IN" ||
+      String(customer.name || "").trim().toLowerCase() === "walk-in guest"
+    );
+  };
+
+  const createWalkInGuestRecord = async (rawName = "", extraNotes = "") => {
+    const cleanName = String(rawName || "").trim();
+    const targetName = cleanName || "Walk-In Guest";
+
+    if (!cleanName) {
+      const existing = (context.customers || []).find(
+        (c) => isWalkInCustomer(c) && String(c.name || "").trim().toLowerCase() === "walk-in guest"
+      );
+      if (existing) return existing;
+    }
+
+    try {
+      const res = await api.post("/owner/customers/walk-in", {
+        name: targetName,
+        notes: extraNotes || undefined,
+        branchId: form.branchId || undefined
+      });
+      return res.data;
+    } catch {
+      // Fallback for pre-deploy VPS where /customers requires a 10-digit Indian phone
+      const uniqueSuffix = String(Date.now()).slice(-8);
+      const res = await api.post("/owner/customers", {
+        name: targetName,
+        phone: `+9190${uniqueSuffix}`,
+        source: "WALK_IN",
+        notes: extraNotes || "Walk-in counter billing (no phone)",
+        branchId: form.branchId || undefined
+      });
+      return res.data;
+    }
+  };
+
+  const handleOpenWalkIn = () => {
+    const typed = !form.customerId ? guestSearchInput.trim() : "";
+    setWalkInName(typed);
+    setShowWalkInModal(true);
+  };
+
+  const handleConfirmWalkIn = async (e) => {
+    e?.preventDefault?.();
+    if (selectingWalkIn) return;
+    setStatus({ error: "", success: "" });
+    setSelectingWalkIn(true);
+    try {
+      const walkIn = await createWalkInGuestRecord(walkInName);
+      if (walkIn?.id) {
+        setGuestSearchInput(walkIn.name || "Walk-In Guest");
+        setForm((c) => ({ ...c, customerId: walkIn.id, sendFeedbackMessage: false, sendInvoiceMessage: false }));
+        setShowWalkInModal(false);
+        setWalkInName("");
+        await loadContext(walkIn.id, form.branchId);
+        setToastMessage({ type: "success", title: "Walk-In Ready", message: `Billing for ${walkIn.name} (no phone required).` });
+      }
+    } catch (err) {
+      setToastMessage({ type: "error", title: "Walk-In Failed", message: formatApiError(err, "Could not create walk-in guest") });
+    } finally {
+      setSelectingWalkIn(false);
+    }
+  };
+
   const handleAddGuest = async (e) => {
     e.preventDefault();
     setStatus({ error: "", success: "" });
+    setGuestModalError("");
+    const trimmedName = newGuestForm.name.trim();
+    const trimmedPhone = String(newGuestForm.phone || "").trim();
+    if (!trimmedName) {
+      setGuestModalError("Please enter the guest's full name.");
+      return;
+    }
+    if (trimmedPhone && !isValidIndianPhone(trimmedPhone)) {
+      const msg = "Please enter a valid 10-digit mobile number starting with 6–9 (e.g. 9876543210), or leave blank for walk-in.";
+      setGuestModalError(msg);
+      setToastMessage({ type: "error", title: "Invalid Mobile Number", message: msg });
+      return;
+    }
+    if (newGuestForm.alternatePhone && !isValidIndianPhone(newGuestForm.alternatePhone)) {
+      const msg = "Alternate phone must be a valid 10-digit mobile number starting with 6–9.";
+      setGuestModalError(msg);
+      setToastMessage({ type: "error", title: "Invalid Alternate Number", message: msg });
+      return;
+    }
     try {
-      const res = await api.post("/owner/customers", { ...newGuestForm, branchId: form.branchId || undefined });
-      setGuestSearchInput(res.data.name);
-      setForm(c => ({ ...c, customerId: res.data.id }));
+      let created = null;
+      if (!trimmedPhone) {
+        created = await createWalkInGuestRecord(trimmedName, newGuestForm.notes);
+      } else {
+        const res = await api.post("/owner/customers", { ...newGuestForm, name: trimmedName, branchId: form.branchId || undefined });
+        created = res.data;
+      }
+      setGuestSearchInput(created.name);
+      setForm(c => ({
+        ...c,
+        customerId: created.id,
+        ...(trimmedPhone ? {} : { sendFeedbackMessage: false, sendInvoiceMessage: false })
+      }));
       setShowAddGuestModal(false);
+      setGuestModalError("");
       setNewGuestForm({ name: "", phone: "", email: "", gender: "FEMALE", alternatePhone: "", dateOfBirth: "", anniversary: "", gst: "", notes: "" });
-      await loadContext(res.data.id, form.branchId);
+      await loadContext(created.id, form.branchId);
       setStatus({ error: "", success: "Guest added successfully!" });
     } catch (err) {
-      setStatus({ error: formatApiError(err, "Failed to add guest"), success: "" });
+      const msg = formatApiError(err, "Failed to add guest");
+      setGuestModalError(msg);
+      setStatus({ error: msg, success: "" });
     }
   };
 
@@ -1845,6 +2105,59 @@ export default function PosPage() {
               </div>
             </div>
 
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 12, padding: "8px 10px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10 }}>
+              <div style={{ display: "inline-flex", background: "#e2e8f0", borderRadius: 8, padding: 2, gap: 2 }}>
+                {[
+                  { id: "DINE_IN", label: "Dine-In" },
+                  { id: "TAKEAWAY", label: "Takeaway" },
+                  { id: "DELIVERY", label: "Delivery" }
+                ].map((opt) => {
+                  const active = (form.orderType || "DINE_IN") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setForm((c) => ({ ...c, orderType: opt.id }))}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: 6,
+                        border: "none",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        background: active ? "#0f172a" : "transparent",
+                        color: active ? "#ffffff" : "#475569",
+                        transition: "all 0.15s"
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {(form.orderType || "DINE_IN") === "DINE_IN" && (
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "0 1 160px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", whiteSpace: "nowrap" }}>Table #</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. T-4"
+                    value={form.tableNumber || ""}
+                    onChange={(e) => setForm((c) => ({ ...c, tableNumber: e.target.value }))}
+                    style={{ width: "100%", padding: "6px 10px", borderRadius: 7, border: "1px solid #cbd5e1", fontSize: "12.5px", fontWeight: 600, outline: "none", background: "#fff" }}
+                  />
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => handlePrintKot()}
+                title="Print Kitchen Order Ticket (KOT)"
+                style={{ marginLeft: "auto", padding: "6px 12px", borderRadius: 7, border: "1px solid #f59e0b", background: "#fffbeb", color: "#92400e", fontSize: "12px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}
+              >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Print KOT
+              </button>
+            </div>
+
             <div className="pos-guest-row">
               <div className="pos-search-guest">
                 <div style={{ position: "relative", width: "100%", display: "block" }}>
@@ -1897,7 +2210,17 @@ export default function PosPage() {
                   <svg style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: !form.customerId ? "#ef4444" : "#94a3b8", pointerEvents: "none" }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 </div>
               </div>
-              <button type="button" className="pos-add-guest-btn" onClick={() => setShowAddGuestModal(true)} style={{ flexShrink: 0, padding: "10px 16px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: "8px", fontWeight: 600, color: "#334155", display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+              <button
+                type="button"
+                disabled={selectingWalkIn}
+                onClick={handleOpenWalkIn}
+                title="Quick Walk-In Billing (Name optional, no phone required)"
+                style={{ flexShrink: 0, padding: "10px 14px", background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: "8px", fontWeight: 700, color: "#065f46", display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", whiteSpace: "nowrap" }}
+              >
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                {selectingWalkIn ? "Loading..." : "Walk-In"}
+              </button>
+              <button type="button" className="pos-add-guest-btn" onClick={() => { setGuestModalError(""); setShowAddGuestModal(true); }} style={{ flexShrink: 0, padding: "10px 16px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: "8px", fontWeight: 600, color: "#334155", display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
                 <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
                 Add Guest
               </button>
@@ -1922,7 +2245,7 @@ export default function PosPage() {
                   <div className="pos-customer-info-grid">
                     <div className="pos-customer-info-col">
                       <div><strong style={{color:"#0f172a"}}>Guest :</strong> {customer.name}</div>
-                      <div><strong style={{color:"#0f172a"}}>Phone :</strong> {customer.phone}</div>
+                      <div><strong style={{color:"#0f172a"}}>Phone :</strong> {isWalkInCustomer(customer) ? "Walk-In (No Phone)" : customer.phone}</div>
                     </div>
                     <div className="pos-customer-info-col">
                       <div><strong style={{color:"#0f172a"}}>DOB :</strong> {dob}</div>
@@ -1984,7 +2307,7 @@ export default function PosPage() {
                     const basePrice = getCatalogBasePrice(item);
                     const originalPrice = basePrice;
                     const discountedPrice = item.unitPrice != null ? toAmount(item.unitPrice) : basePrice;
-                    const qty = Number(item.qty) || 1;
+                    const qty = toSafeQty(item.qty, 1);
                     const subTotal = discountedPrice * qty;
                     const taxPctVal = Number(item.taxPct || 0);
                     const advSettings = context.settings?.advancedSettings && typeof context.settings.advancedSettings === "object" ? context.settings.advancedSettings : {};
@@ -2021,9 +2344,31 @@ export default function PosPage() {
                             className="pos-cart-input"
                             type="number"
                             min="1"
+                            step="1"
                             value={item.itemType === "MEMBERSHIP" || item.itemType === "PACKAGE" || item.itemType === "GIFT_CARD" ? 1 : item.qty}
                             disabled={item.itemType === "MEMBERSHIP" || item.itemType === "PACKAGE" || item.itemType === "GIFT_CARD"}
-                            onChange={(e) => updateItem(index, { qty: Number(e.target.value || 1) })}
+                            onKeyDown={(e) => {
+                              if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault();
+                            }}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (raw === "") {
+                                updateItem(index, { qty: "" });
+                                return;
+                              }
+                              const parsed = Number(raw);
+                              if (!Number.isFinite(parsed) || parsed < 1) {
+                                setToastMessage({ type: "error", title: "Invalid Quantity", message: "Quantity must be at least 1. Zero and negative quantities are not allowed." });
+                                updateItem(index, { qty: 1 });
+                                return;
+                              }
+                              updateItem(index, { qty: Math.min(99999, Math.floor(parsed)) });
+                            }}
+                            onBlur={() => {
+                              if (!item.qty || Number(item.qty) < 1) {
+                                updateItem(index, { qty: 1 });
+                              }
+                            }}
                           />
                         </td>
                         <td>{originalPrice.toFixed(0)}</td>
@@ -2055,7 +2400,7 @@ export default function PosPage() {
                         <td>{Math.max(0, total - Number(item.membershipWalletUsed || 0)).toFixed(0)}</td>
                         <td style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                           {item.itemType === "SERVICE" && (
-                            <button type="button" title="Update Service Reminder" onClick={() => { setShowReminderModal(true); setReminderModalDraft({ index, serviceId: item.serviceId, serviceName: baseObj.name, reminderDays: String(baseObj.serviceRemainderDays || 0) }); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a' }}>
+                            <button type="button" title="Update Reorder Reminder" onClick={() => { setShowReminderModal(true); setReminderModalDraft({ index, serviceId: item.serviceId, serviceName: baseObj.name, reminderDays: String(baseObj.serviceRemainderDays || 0) }); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a' }}>
                               <AlarmClock size={20} />
                             </button>
                           )}
@@ -2436,23 +2781,65 @@ export default function PosPage() {
               {status.error && <span style={{ color: "#ef4444", fontWeight: 500, fontSize: "13px" }}>{status.error}</span>}
               {status.success && <span style={{ color: "#10b981", fontWeight: 500, fontSize: "13px" }}>{status.success}</span>}
             </div>
-            <button type="button" className="pos-btn-clear" onClick={() => { setForm(c => ({ ...c, items: [], discount: 0, giftVoucherCode: "", couponCode: "", packageRedemptions: [] })); setTipEntries([]); setCouponValidation(null); setCouponCodeInput(""); setGiftCardDiscount(0); }}>Clear</button>
+            <button type="button" className="pos-btn-clear" onClick={() => { clearSavedDraft(); setForm(c => ({ ...c, items: [emptyServiceItem], discount: 0, giftVoucherCode: "", couponCode: "", packageRedemptions: [], notes: "", tableNumber: "", payments: [emptyPayment] })); setTipEntries([]); setCouponValidation(null); setCouponCodeInput(""); setGiftCardDiscount(0); setPaymentManuallyEdited({ online: false, cash: false }); }}>Clear</button>
+            <button type="button" onClick={() => handlePrintKot()} title="Print Kitchen Order Ticket (KOT)" style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid #f59e0b", background: "#fffbeb", color: "#92400e", fontWeight: 700, fontSize: "13px", cursor: "pointer", whiteSpace: "nowrap" }}>Print KOT</button>
             <button type="button" className="pos-btn-create" disabled={submitting || !!activeServiceInvoice} title={activeServiceInvoice ? "Customer already has an active order. Complete it first." : ""} onClick={() => !submitting && submitInvoice("start")} style={{ background: activeServiceInvoice ? "#94a3b8" : "#2563eb", cursor: activeServiceInvoice ? "not-allowed" : "pointer" }}>Start</button>
             <button type="button" className="pos-btn-complete" disabled={submitting} onClick={() => !submitting && submitInvoice("complete")}>Complete & Bill</button>
           </div>
         </div>
       </div>
       
+      {showWalkInModal && (
+        <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "white", padding: 24, borderRadius: 12, width: 400, maxWidth: "92vw" }}>
+            <h3 style={{ marginTop: 0, marginBottom: 6, color: "#0f172a", fontSize: "18px" }}>Quick Walk-In Billing</h3>
+            <p style={{ marginTop: 0, marginBottom: 14, color: "#64748b", fontSize: "0.85rem" }}>
+              Enter the guest&apos;s name (no phone number needed), or leave blank for &ldquo;Walk-In Guest&rdquo;.
+            </p>
+            <form onSubmit={handleConfirmWalkIn} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <input
+                autoFocus
+                style={{ padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, width: "100%", boxSizing: "border-box", outline: "none", fontSize: "0.95rem" }}
+                placeholder="Guest Name (e.g. Rahul, Table 4)"
+                value={walkInName}
+                onChange={(e) => setWalkInName(e.target.value)}
+              />
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                <button
+                  type="button"
+                  style={{ flex: 1, padding: "10px", background: "#f1f5f9", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600, color: "#475569" }}
+                  onClick={() => setShowWalkInModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={selectingWalkIn}
+                  style={{ flex: 1, padding: "10px", background: "#065f46", color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 700 }}
+                >
+                  {selectingWalkIn ? "Starting..." : "Continue to Bill"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {showAddGuestModal && (
         <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.5)", zIndex: 1199, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "white", padding: 24, borderRadius: 12, width: 480, maxHeight: "90vh", overflowY: "auto", boxShadow: "none" }}>
             <h3 style={{ marginTop: 0, marginBottom: 16, color: "#0f172a", fontSize: "18px" }}>Quick Add Guest</h3>
             <form onSubmit={handleAddGuest} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <input style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none" }} placeholder="Full Name *" required value={newGuestForm.name} onChange={e => setNewGuestForm(c => ({ ...c, name: e.target.value }))} />
+              {guestModalError && (
+                <div style={{ padding: "10px 12px", borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: "0.84rem", fontWeight: 600 }}>
+                  {guestModalError}
+                </div>
+              )}
+              <input style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none" }} placeholder="Full Name *" required value={newGuestForm.name} onChange={e => { setGuestModalError(""); setNewGuestForm(c => ({ ...c, name: e.target.value })); }} />
               <IndianPhoneInput
-                    required
                 value={newGuestForm.phone}
-                onChange={(phone) => setNewGuestForm(c => ({ ...c, phone }))}
+                onChange={(phone) => { setGuestModalError(""); setNewGuestForm(c => ({ ...c, phone })); }}
+                placeholder="Mobile Number (Optional for Walk-In)"
                 style={{ width: "100%", borderRadius: 6 }}
                 inputStyle={{ padding: "10px" }}
               />
@@ -2521,6 +2908,10 @@ export default function PosPage() {
               <button onClick={() => downloadFromApi(`/owner/invoices/${createdInvoice.id}/pdf`, { fallbackFilename: `invoice-${createdInvoice.invoiceNumber}.pdf` })} style={{ padding: "12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, cursor: "pointer", fontWeight: 600, color: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                 Download PDF
+              </button>
+              <button type="button" onClick={() => handlePrintKot(createdInvoice)} style={{ padding: "12px", background: "#fffbeb", border: "1px solid #f59e0b", borderRadius: 8, cursor: "pointer", fontWeight: 700, color: "#92400e", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Print Kitchen Ticket (KOT)
               </button>
               <button onClick={() => downloadFromApi(`/owner/invoices/${createdInvoice.id}/receipt`, { fallbackFilename: `receipt-${createdInvoice.invoiceNumber}.html` })} style={{ padding: "12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, cursor: "pointer", fontWeight: 600, color: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                 <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -2745,7 +3136,7 @@ export default function PosPage() {
                           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                               <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, textTransform: "uppercase" }}>Qty</span>
-                              <input type="number" min="1" value={svc.qty} onChange={e => { const n=[...pkgDraft.customServices]; n[idx]={...n[idx],qty:Number(e.target.value)}; const newTotal = n.reduce((acc,s)=>acc+(Number(s.price||0)*Number(s.qty||1)),0); setPkgDraft(d=>({...d,customServices:n, price: pkgModalPkg?.id==="CUSTOM"?String(newTotal):d.price})); }} style={{ width:60, padding:"6px", border:"1px solid #cbd5e1", borderRadius:6, fontSize:"0.9rem", textAlign:"center", outline: "none" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
+                              <input type="number" min="1" step="1" value={svc.qty} onKeyDown={(e) => { if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault(); }} onChange={e => { const safe = toSafeQty(e.target.value, 1); const n=[...pkgDraft.customServices]; n[idx]={...n[idx],qty:safe}; const newTotal = n.reduce((acc,s)=>acc+(Number(s.price||0)*toSafeQty(s.qty,1)),0); setPkgDraft(d=>({...d,customServices:n, price: pkgModalPkg?.id==="CUSTOM"?String(newTotal):d.price})); }} style={{ width:60, padding:"6px", border:"1px solid #cbd5e1", borderRadius:6, fontSize:"0.9rem", textAlign:"center", outline: "none" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
                             </div>
                             <button onClick={() => { const n=pkgDraft.customServices.filter((_,i)=>i!==idx); const newTotal = n.reduce((acc,s)=>acc+(Number(s.price||0)*Number(s.qty||1)),0); setPkgDraft(d=>({...d,customServices:n, price: pkgModalPkg?.id==="CUSTOM"?String(newTotal):d.price})); }} style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", background:"#fee2e2", border:"none", borderRadius:6, cursor:"pointer", color:"#ef4444", fontWeight:700, fontSize: "1rem", transition: "background 0.2s" }} onMouseEnter={e => e.currentTarget.style.background="#fecaca"} onMouseLeave={e => e.currentTarget.style.background="#fee2e2"}>&times;</button>
                           </div>
@@ -2805,7 +3196,7 @@ export default function PosPage() {
                           <div style={{ display:"flex", alignItems:"center", gap:12 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                               <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, textTransform: "uppercase" }}>Qty</span>
-                              <input type="number" min="1" value={prod.qty} onChange={e => { const n=[...pkgDraft.customProducts]; n[idx]={...n[idx],qty:Number(e.target.value)}; const svcTotal = pkgDraft.customServices.reduce((acc,s)=>acc+(Number(s.price||0)*Number(s.qty||1)),0); const prodTotal = n.reduce((acc,p)=>acc+(Number(p.price||0)*Number(p.qty||1)),0); setPkgDraft(d=>({...d,customProducts:n, price: pkgModalPkg?.id==="CUSTOM"?String(svcTotal+prodTotal):d.price})); }} style={{ width:60, padding:"6px", border:"1px solid #cbd5e1", borderRadius:6, fontSize:"0.9rem", textAlign:"center", outline: "none" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
+                              <input type="number" min="1" step="1" value={prod.qty} onKeyDown={(e) => { if (["-", "+", "e", "E", "."].includes(e.key)) e.preventDefault(); }} onChange={e => { const safe = toSafeQty(e.target.value, 1); const n=[...pkgDraft.customProducts]; n[idx]={...n[idx],qty:safe}; const svcTotal = pkgDraft.customServices.reduce((acc,s)=>acc+(Number(s.price||0)*toSafeQty(s.qty,1)),0); const prodTotal = n.reduce((acc,p)=>acc+(Number(p.price||0)*toSafeQty(p.qty,1)),0); setPkgDraft(d=>({...d,customProducts:n, price: pkgModalPkg?.id==="CUSTOM"?String(svcTotal+prodTotal):d.price})); }} style={{ width:60, padding:"6px", border:"1px solid #cbd5e1", borderRadius:6, fontSize:"0.9rem", textAlign:"center", outline: "none" }} onFocus={e => e.target.style.borderColor="#3b82f6"} onBlur={e => e.target.style.borderColor="#cbd5e1"} />
                             </div>
                             <button onClick={() => { const n=pkgDraft.customProducts.filter((_,i)=>i!==idx); const svcTotal = pkgDraft.customServices.reduce((acc,s)=>acc+(Number(s.price||0)*Number(s.qty||1)),0); const prodTotal = n.reduce((acc,p)=>acc+(Number(p.price||0)*Number(p.qty||1)),0); setPkgDraft(d=>({...d,customProducts:n, price: pkgModalPkg?.id==="CUSTOM"?String(svcTotal+prodTotal):d.price})); }} style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", background:"#fee2e2", border:"none", borderRadius:6, cursor:"pointer", color:"#ef4444", fontWeight:700, fontSize: "1rem", transition: "background 0.2s" }} onMouseEnter={e => e.currentTarget.style.background="#fecaca"} onMouseLeave={e => e.currentTarget.style.background="#fee2e2"}>&times;</button>
                           </div>
@@ -2918,11 +3309,6 @@ export default function PosPage() {
                   {!form.customerId ? (
                     <div style={{ fontSize: "0.82rem", color: "#b91c1c", fontWeight: 600, padding: "8px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, display: "flex", alignItems: "center", gap: 8 }}>
                       <span>⚠️</span> Guest selection is required before purchase. Please select a guest on the main POS screen.
-                    </div>
-                  ) : null}
-                  {!form.branchId ? (
-                    <div style={{ fontSize: "0.82rem", color: "#b91c1c", fontWeight: 600, padding: "8px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 8, display: "flex", alignItems: "center", gap: 8 }}>
-                      <span>⚠️</span> Branch selection is required before purchase. Please select a branch on the main POS screen.
                     </div>
                   ) : null}
                   {!pkgDraft.staffId ? (
@@ -3202,11 +3588,6 @@ export default function PosPage() {
                       ⚠️ Guest selection is required before purchase. Please select a guest on the main POS screen.
                     </div>
                   ) : null}
-                  {!form.branchId ? (
-                    <div style={{ fontSize: "0.82rem", color: "#dc2626", fontWeight: 600 }}>
-                      ⚠️ Branch selection is required before purchase. Please select a branch on the main POS screen.
-                    </div>
-                  ) : null}
                   {!memDraft.staffId ? (
                     <div style={{ fontSize: "0.82rem", color: "#dc2626", fontWeight: 600 }}>
                       ⚠️ Staff selection is required before purchase.
@@ -3235,7 +3616,7 @@ export default function PosPage() {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={() => setShowReminderModal(false)}>
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 450, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)' }} onClick={e => e.stopPropagation()}>
             <div style={{ padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "#0f172a" }}>Update service reminder</h2>
+              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0, color: "#0f172a" }}>Update reorder reminder</h2>
               <button onClick={() => setShowReminderModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
                 <X size={20} />
               </button>

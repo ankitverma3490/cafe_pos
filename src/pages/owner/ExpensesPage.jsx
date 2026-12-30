@@ -1199,7 +1199,7 @@ export default function ExpensesPage() {
                           type="text" 
                           className="filter-input" 
                           style={{ width: "100%", boxSizing: "border-box" }}
-                          placeholder="e.g. Cosmetics, Client Beverages"
+                          placeholder="e.g. Milk & Tea Supplies, Kitchen Packaging"
                           value={categoryForm.name}
                           onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
                           required
@@ -1428,7 +1428,7 @@ export default function ExpensesPage() {
                     type="text" 
                     className="filter-input"
                     style={{ width: "100%", boxSizing: "border-box" }}
-                    placeholder="e.g. Cosmetic stock purchases"
+                    placeholder="e.g. Milk, tea leaves & cup stock purchase"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                     required

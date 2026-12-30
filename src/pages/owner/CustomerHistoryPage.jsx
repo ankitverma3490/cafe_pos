@@ -267,7 +267,7 @@ export default function CustomerHistoryPage() {
                           <div className="timeline-desc">
                             Ends: {formatShortDate(pack.endsAt)}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>
-                            Remaining sessions: {pack.remainingSessions}
+                            Remaining uses: {pack.remainingSessions}
                           </div>
                         </div>
                       </div>
