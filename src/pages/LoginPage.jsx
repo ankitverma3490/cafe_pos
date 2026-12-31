@@ -80,11 +80,12 @@ export default function LoginPage() {
 
             <form onSubmit={onSubmit} style={{ textAlign: "left" }}>
               <div style={{ marginBottom: 20 }}>
-                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 8 }}>Email Address</label>
+                <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 8 }}>Email or Centre ID</label>
                 <input
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   required
-                  placeholder="name@company.com"
+                  placeholder="name@company.com or TM01"
                   value={form.email}
                   onChange={(event) => setForm({ ...form, email: event.target.value })}
                   style={{ width: "100%", padding: "14px 16px", fontSize: 14, color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: 12, outline: "none", transition: "all 0.2s", background: "#f8fafc", boxSizing: "border-box" }}
