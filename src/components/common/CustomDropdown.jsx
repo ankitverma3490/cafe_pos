@@ -68,13 +68,14 @@ export default function CustomDropdown({ value, onChange, children, className, s
     if (isOpen && containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      const dropdownHeight = 250; // max height of the menu
+      const maxMenuHeight = 250;
+      const estimatedHeight = Math.min(maxMenuHeight, Math.max(52, options.length * 42 + 14));
       
       let top = rect.bottom + window.scrollY + 4;
       
       // If there's not enough space below, and there is space above, open upwards
-      if (rect.bottom + dropdownHeight > windowHeight && rect.top > dropdownHeight) {
-          top = rect.top + window.scrollY - dropdownHeight - 4;
+      if (rect.bottom + estimatedHeight > windowHeight && rect.top > estimatedHeight) {
+          top = rect.top + window.scrollY - estimatedHeight - 4;
       }
 
       setDropdownStyles({
@@ -87,7 +88,7 @@ export default function CustomDropdown({ value, onChange, children, className, s
         borderRadius: 8,
         boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
         zIndex: 999999, // Super high z-index to escape modals
-        maxHeight: dropdownHeight,
+        maxHeight: maxMenuHeight,
         overflowY: 'auto',
         padding: 6
       });
@@ -109,13 +110,24 @@ export default function CustomDropdown({ value, onChange, children, className, s
 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', ...inheritedStyles, padding: 0, border: 'none', background: 'transparent' }} className={className}>
-      {/* Hidden native select for form submissions and required validation */}
-      <select name={name} value={value} onChange={onChange} style={{ opacity: 0, width: '100%', height: 0, position: 'absolute', zIndex: -1, bottom: 0, left: 0, pointerEvents: 'none' }} disabled={disabled} required={required}>
-        {children}
-      </select>
+      {/* Hidden input for form submissions and required validation (never triggers native select popup inside <label>) */}
+      <input
+        type="text"
+        name={name}
+        value={value ?? ''}
+        readOnly
+        tabIndex={-1}
+        aria-hidden="true"
+        disabled={disabled}
+        required={required}
+        style={{ opacity: 0, width: 1, height: 1, position: 'absolute', zIndex: -1, bottom: 0, left: 0, pointerEvents: 'none', border: 0, padding: 0 }}
+      />
       
       <div 
-        onClick={() => !disabled && setIsOpen(!isOpen)}
+        onClick={(e) => {
+          e.preventDefault();
+          if (!disabled) setIsOpen(!isOpen);
+        }}
         style={{
           width: '100%',
           padding: inheritedStyles.padding || '10px 14px',
