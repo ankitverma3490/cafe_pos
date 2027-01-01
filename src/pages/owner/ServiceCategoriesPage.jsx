@@ -904,14 +904,22 @@ export default function ServiceCategoriesPage() {
                       </div>
                     )
                   ) : (
-                    <label style={{ width: 80, height: 80, borderRadius: 10, border: "2px dashed #cbd5e1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#94a3b8", fontSize: 11, gap: 4, transition: "border-color 0.2s" }} onMouseEnter={e => e.currentTarget.style.borderColor = "#3b82f6"} onMouseLeave={e => e.currentTarget.style.borderColor = "#cbd5e1"}>
+                    <label style={{ width: 80, height: 80, borderRadius: 10, border: "2px dashed #cbd5e1", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#94a3b8", fontSize: 11, gap: 4, transition: "border-color 0.2s", flexShrink: 0 }} onMouseEnter={e => e.currentTarget.style.borderColor = "#3b82f6"} onMouseLeave={e => e.currentTarget.style.borderColor = "#cbd5e1"}>
                       <span style={{ fontSize: 24 }}>+</span>
                       Add Image
-                      <input type="file" accept="image/*" hidden onChange={async (e) => {
+                      <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        if (file.size > 2 * 1024 * 1024) {
-                          setError("Image exceeds 2MB.");
+                        const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
+                        const ext = (file.name.split(".").pop() || "").toLowerCase();
+                        if (!allowedTypes.includes(file.type) && !["jpg", "jpeg", "png"].includes(ext)) {
+                          setError("Unsupported file type. Please upload a JPG, JPEG, or PNG image.");
+                          e.target.value = "";
+                          return;
+                        }
+                        if (file.size > 5 * 1024 * 1024) {
+                          setError("Image exceeds the 5 MB limit (1 MB recommended).");
+                          e.target.value = "";
                           return;
                         }
                         try {
@@ -933,6 +941,12 @@ export default function ServiceCategoriesPage() {
                       }} />
                     </label>
                   )}
+                  <div style={{ fontSize: 12, color: "#64748b", lineHeight: 1.55, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "8px 12px", flex: 1, minWidth: 220 }}>
+                    <div style={{ fontWeight: 700, color: "#334155", marginBottom: 2 }}>Image Guidelines</div>
+                    <div>• <strong>Dimensions:</strong> 500 × 500 px (Square)</div>
+                    <div>• <strong>File Size:</strong> Max 5 MB (1 MB recommended)</div>
+                    <div>• <strong>Supported Formats:</strong> JPG, JPEG, PNG</div>
+                  </div>
                 </div>
               </div>
 
